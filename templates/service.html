@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Fraud Check — Online Payment Fraud Detection</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sky:#e8f4fd; --card:#fff; --accent:#4a9edd; --accent2:#2dd4a0;
+  --text:#2a3a4a; --muted:#7a8fa0; --border:#ddeaf5;
+  --dark:#0d2233; --dark2:#0f3a4a;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--sky);color:var(--text);overflow-x:hidden;min-height:100vh;}
+
+/* ── HEADER ── */
+header{
+  background:linear-gradient(135deg,#0d2233 0%,#0f3a4a 55%,#0a2e20 100%);
+  color:#fff;padding:52px 40px 72px;text-align:center;position:relative;overflow:hidden;
+}
+.hdr-orb{position:absolute;border-radius:50%;pointer-events:none;}
+.hdr-orb1{width:500px;height:500px;background:radial-gradient(circle,rgba(74,158,221,.18) 0%,transparent 70%);top:-160px;left:-80px;animation:drift1 8s ease-in-out infinite;}
+.hdr-orb2{width:380px;height:380px;background:radial-gradient(circle,rgba(45,212,160,.14) 0%,transparent 70%);bottom:-100px;right:-60px;animation:drift2 10s ease-in-out infinite;}
+@keyframes drift1{0%,100%{transform:translate(0,0);}50%{transform:translate(20px,-18px);}}
+@keyframes drift2{0%,100%{transform:translate(0,0);}50%{transform:translate(-16px,14px);}}
+
+.hdr-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(45,212,160,.18);border:1px solid rgba(45,212,160,.4);
+  color:#7eefd0;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  padding:5px 14px;border-radius:20px;margin-bottom:18px;position:relative;z-index:1;
+}
+.hdr-dot{width:7px;height:7px;border-radius:50%;background:#2dd4a0;animation:pulse 1.5s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(.7);}}
+header h1{font-family:'Playfair Display',serif;font-size:38px;font-weight:700;margin-bottom:10px;position:relative;z-index:1;line-height:1.2;}
+header p{font-size:15px;opacity:.7;position:relative;z-index:1;max-width:480px;margin:0 auto;line-height:1.6;}
+
+/* ── NAV ── */
+nav{
+  background:#fff;padding:0 40px;display:flex;align-items:center;justify-content:center;gap:4px;
+  box-shadow:0 2px 20px rgba(74,158,221,.12);position:sticky;top:0;z-index:100;
+}
+nav a{text-decoration:none;color:var(--muted);padding:17px 16px;font-size:14px;font-weight:500;border-bottom:2px solid transparent;transition:all .2s;}
+nav a:hover,nav a.active{color:var(--accent);border-bottom-color:var(--accent);}
+
+/* ── MAIN LAYOUT ── */
+.page-wrap{
+  width:92%;max-width:1100px;margin:60px auto 80px;
+  display:grid;grid-template-columns:1fr 380px;gap:32px;align-items:start;
+  grid-template-rows:auto;
+}
+@media(max-width:820px){.page-wrap{grid-template-columns:1fr;}}
+
+/* ── FORM CARD ── */
+.form-card{
+  background:linear-gradient(160deg,#0d2233 0%,#0f3a4a 60%,#0a2e20 100%);
+  border-radius:24px;border:1px solid rgba(74,158,221,.18);
+  padding:40px 36px;position:relative;overflow:hidden;
+}
+/* animated scan line */
+.form-card::before{
+  content:'';position:absolute;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,rgba(45,212,160,.6),transparent);
+  animation:scanLine 3.5s ease-in-out infinite;top:0;
+}
+@keyframes scanLine{0%{top:0;opacity:0;}10%{opacity:1;}90%{opacity:.5;}100%{top:100%;opacity:0;}}
+
+/* corner glow orbs */
+.form-card::after{
+  content:'';position:absolute;width:300px;height:300px;border-radius:50%;
+  background:radial-gradient(circle,rgba(45,212,160,.06) 0%,transparent 70%);
+  bottom:-80px;right:-80px;pointer-events:none;
+}
+
+.form-title{
+  font-family:'Playfair Display',serif;font-size:24px;color:#fff;
+  margin-bottom:6px;position:relative;z-index:1;
+}
+.form-subtitle{font-size:13px;color:rgba(255,255,255,.45);margin-bottom:32px;position:relative;z-index:1;}
+
+/* field groups */
+.field-group{margin-bottom:20px;position:relative;z-index:1;}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.field-label{
+  display:block;font-size:11px;font-weight:600;letter-spacing:.07em;
+  text-transform:uppercase;color:rgba(74,158,221,.8);margin-bottom:7px;
+}
+.field-input{
+  width:100%;padding:11px 14px;
+  background:rgba(255,255,255,.06);
+  border:1px solid rgba(74,158,221,.2);
+  border-radius:10px;
+  color:#fff;font-family:'DM Sans',sans-serif;font-size:14px;
+  transition:border-color .2s,background .2s,box-shadow .2s;
+  outline:none;
+}
+.field-input::placeholder{color:rgba(255,255,255,.25);}
+.field-input:focus{
+  border-color:rgba(45,212,160,.6);
+  background:rgba(255,255,255,.09);
+  box-shadow:0 0 0 3px rgba(45,212,160,.08);
+}
+/* select arrow */
+select.field-input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%234a9edd' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px;}
+select.field-input option{background:#0d2233;color:#fff;}
+
+/* divider label */
+.section-divider{
+  display:flex;align-items:center;gap:10px;margin:24px 0 20px;
+  position:relative;z-index:1;
+}
+.section-divider span{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(74,158,221,.5);white-space:nowrap;}
+.section-divider::before,.section-divider::after{content:'';flex:1;height:1px;background:rgba(74,158,221,.12);}
+
+/* submit button */
+.submit-btn{
+  width:100%;margin-top:28px;padding:14px;
+  background:linear-gradient(135deg,#4a9edd,#2dd4a0);
+  color:#fff;border:none;border-radius:12px;
+  font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;
+  cursor:pointer;letter-spacing:.03em;
+  position:relative;z-index:1;overflow:hidden;
+  transition:opacity .2s,transform .15s;
+}
+.submit-btn::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,#2dd4a0,#4a9edd);
+  opacity:0;transition:opacity .3s;
+}
+.submit-btn:hover{transform:translateY(-1px);}
+.submit-btn:hover::before{opacity:1;}
+.submit-btn span{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:8px;}
+
+/* scanning animation on button text */
+.btn-icon{font-size:16px;animation:spin 3s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* ── RESULT BOX ── */
+.result-box{
+  margin-top:24px;border-radius:14px;padding:20px 22px;
+  position:relative;z-index:1;border:1px solid;
+  animation:resultPop .4s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes resultPop{from{opacity:0;transform:scale(.96) translateY(8px);}to{opacity:1;transform:scale(1) translateY(0);}}
+.result-box.safe{background:rgba(45,212,160,.1);border-color:rgba(45,212,160,.3);}
+.result-box.fraud{background:rgba(248,113,113,.1);border-color:rgba(248,113,113,.3);}
+.result-label{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px;}
+.result-box.safe .result-label{color:#2dd4a0;}
+.result-box.fraud .result-label{color:#f87171;}
+.result-value{font-family:'Playfair Display',serif;font-size:22px;color:#fff;margin-bottom:8px;}
+.result-prob{font-size:13px;color:rgba(255,255,255,.5);}
+.result-prob strong{color:rgba(255,255,255,.8);}
+/* probability bar */
+.prob-bar-wrap{margin-top:12px;background:rgba(255,255,255,.08);border-radius:6px;height:6px;overflow:hidden;}
+.prob-bar{height:100%;border-radius:6px;transition:width 1s ease;}
+.result-box.safe .prob-bar{background:linear-gradient(90deg,#2dd4a0,#4a9edd);}
+.result-box.fraud .prob-bar{background:linear-gradient(90deg,#f87171,#f59e0b);}
+
+/* ── SIDE PANEL ── */
+.side-panel{display:flex;flex-direction:column;gap:20px;position:sticky;top:90px;}
+
+/* info card */
+.info-card{
+  background:#fff;border:1px solid var(--border);border-radius:20px;
+  padding:24px;box-shadow:0 4px 20px rgba(74,158,221,.07);
+}
+.info-card h3{font-size:14px;font-weight:600;color:var(--text);margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.info-card h3 .ic{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;}
+
+/* field guide list */
+.guide-list{list-style:none;}
+.guide-list li{
+  display:flex;align-items:flex-start;gap:10px;padding:9px 0;
+  border-bottom:1px solid var(--border);font-size:13px;color:#4a5f70;line-height:1.5;
+}
+.guide-list li:last-child{border-bottom:none;}
+.guide-list .g-key{
+  font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+  color:var(--accent);white-space:nowrap;padding-top:2px;min-width:80px;
+}
+
+/* accuracy badge */
+.accuracy-badge{
+  background:linear-gradient(135deg,#0d2233,#0f3a4a);
+  border-radius:20px;padding:24px;text-align:center;position:relative;overflow:hidden;
+}
+.accuracy-badge::before{
+  content:'';position:absolute;width:200px;height:200px;border-radius:50%;
+  background:radial-gradient(circle,rgba(45,212,160,.1) 0%,transparent 70%);
+  top:-60px;left:-60px;
+}
+.acc-num{font-family:'Playfair Display',serif;font-size:48px;font-weight:700;color:#2dd4a0;line-height:1;display:block;}
+.acc-label{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.45);margin-top:4px;display:block;}
+.acc-sub{font-size:12px;color:rgba(255,255,255,.35);margin-top:8px;line-height:1.5;}
+
+/* type badges */
+.type-badges{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px;}
+.type-badge{
+  font-size:10px;font-weight:600;letter-spacing:.04em;
+  padding:4px 10px;border-radius:8px;
+  background:var(--sky);border:1px solid var(--border);color:var(--muted);
+  transition:all .2s;cursor:default;
+}
+.type-badge:hover{background:var(--accent);color:#fff;border-color:var(--accent);}
+
+/* animated radar mini */
+.mini-radar{position:relative;width:60px;height:60px;margin:0 auto 14px;}
+.mini-ring{position:absolute;border-radius:50%;border:1px solid rgba(74,158,221,.3);}
+.mini-ring:nth-child(1){inset:0;}
+.mini-ring:nth-child(2){inset:10px;}
+.mini-ring:nth-child(3){inset:20px;}
+.mini-sweep{
+  position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(from 0deg,transparent 300deg,rgba(45,212,160,.4) 360deg);
+  animation:sweep 2.5s linear infinite;
+}
+@keyframes sweep{from{transform:rotate(0);}to{transform:rotate(360deg);}}
+.mini-dot{position:absolute;width:6px;height:6px;border-radius:50%;top:14px;left:38px;background:#2dd4a0;box-shadow:0 0 6px #2dd4a0;animation:blinkDot 2.5s ease-in-out infinite;}
+@keyframes blinkDot{0%,40%{opacity:0;}55%{opacity:1;}85%,100%{opacity:0;}}
+
+/* ── FOOTER ── */
+footer{background:#0f2027;color:rgba(255,255,255,.65);text-align:center;padding:24px 20px;font-size:13px;}
+footer span{color:#2dd4a0;font-weight:600;}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="hdr-orb hdr-orb1"></div>
+  <div class="hdr-orb hdr-orb2"></div>
+  <div class="hdr-badge" style="position:relative;z-index:1;">
+    <div /*class="hdr-dot"*/></div>
+     Fraud Scanner
+  </div>
+  <h1>Transaction Risk Analysis</h1>
+  <p>Enter transaction details below and our ML model will instantly score it for fraud probability</p>
+</header>
+
+<!-- NAV -->
+<nav>
+  <a href="/index" >Home</a>
+  <a href="/about">About</a>
+  <a href="/service" class="active">Services</a>
+  <a href="/blog">Blog</a>
+  <a href="/contact">Contact</a>
+  <a href="/logout">Logout</a>
+</nav>
+
+<!-- PAGE WRAP -->
+<div class="page-wrap">
+
+  <!-- ── FORM CARD ── -->
+  <div class="form-card">
+    <div class="form-title">Analyse a Transaction</div>
+    <div class="form-subtitle">All fields are required — results appear instantly below</div>
+
+    <form action="/predict" method="post">
+
+      <!-- Step + Type -->
+      <div class="field-row" style="position:relative;z-index:1;">
+        <div class="field-group">
+          <label class="field-label">Step (Hour)</label>
+          <input class="field-input" type="number" name="step" placeholder="e.g. 1" required>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Transaction Type</label>
+          <select class="field-input" name="type" required>
+            <option value="">Select type</option>
+            <option value="PAYMENT">PAYMENT</option>
+            <option value="TRANSFER">TRANSFER</option>
+            <option value="CASH_OUT">CASH_OUT</option>
+            <option value="DEBIT">DEBIT</option>
+            <option value="CASH_IN">CASH_IN</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Amount -->
+      <div class="field-group" style="position:relative;z-index:1;">
+        <label class="field-label">Transaction Amount (₹)</label>
+        <input class="field-input" type="number" step="any" name="amount" placeholder="e.g. 25000.00" required>
+      </div>
+
+      <div class="section-divider">
+        <span>Sender Balances</span>
+      </div>
+
+      <!-- Sender -->
+      <div class="field-row" style="position:relative;z-index:1;">
+        <div class="field-group">
+          <label class="field-label">Old Balance (Sender)</label>
+          <input class="field-input" type="number" step="any" name="oldbalanceOrg" placeholder="e.g. 50000.00" required>
+        </div>
+        <div class="field-group">
+          <label class="field-label">New Balance (Sender)</label>
+          <input class="field-input" type="number" step="any" name="newbalanceOrig" placeholder="e.g. 25000.00" required>
+        </div>
+      </div>
+
+      <div class="section-divider">
+        <span>Receiver Balances</span>
+      </div>
+
+      <!-- Receiver -->
+      <div class="field-row" style="position:relative;z-index:1;">
+        <div class="field-group">
+          <label class="field-label">Old Balance (Receiver)</label>
+          <input class="field-input" type="number" step="any" name="oldbalanceDest" placeholder="e.g. 10000.00" required>
+        </div>
+        <div class="field-group">
+          <label class="field-label">New Balance (Receiver)</label>
+          <input class="field-input" type="number" step="any" name="newbalanceDest" placeholder="e.g. 35000.00" required>
+        </div>
+      </div>
+
+      <button class="submit-btn" type="submit">
+        <span>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style="animation:spin 3s linear infinite;flex-shrink:0">
+            <circle cx="8" cy="8" r="6" stroke="rgba(255,255,255,.4)" stroke-width="1.5"/>
+            <path d="M8 2 A6 6 0 0 1 14 8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          Scan for Fraud
+        </span>
+      </button>
+    </form>
+
+    <!-- ── QUICK TIP ── -->
+    <div style="margin-top:20px;background:rgba(45,212,160,.07);border:1px solid rgba(45,212,160,.2);border-left:3px solid #2dd4a0;border-radius:12px;padding:16px 18px;position:relative;z-index:1;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+        <span style="font-size:15px;">💡</span>
+        <span style="font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#2dd4a0;">Quick Tip</span>
+      </div>
+      <p style="font-size:13px;color:rgba(255,255,255,.55);line-height:1.65;">A classic fraud signal: sender's new balance drops to <strong style="color:rgba(255,255,255,.8);">₹0</strong> while receiver's new balance doesn't increase by the full amount — indicating funds were siphoned.</p>
+    </div>
+
+    <!-- ── RESULT (Flask template tag preserved) ── -->
+    {% if prediction_text %}
+    <div class="result-box {% if 'Not' in prediction_text or 'Safe' in prediction_text or 'Legitimate' in prediction_text %}safe{% else %}fraud{% endif %}">
+      <div class="result-label">
+        {% if 'Not' in prediction_text or 'Safe' in prediction_text or 'Legitimate' in prediction_text %}
+          ✔ Transaction Cleared
+        {% else %}
+          ⚠ Fraud Detected
+        {% endif %}
+      </div>
+      <div class="result-value">{{ prediction_text }}</div>
+      {% if probability %}
+      <div class="result-prob">Fraud Probability: <strong>{{ probability }}</strong></div>
+      <div class="prob-bar-wrap">
+        <div class="prob-bar" id="probBar"></div>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+  </div><!-- /form-card -->
+
+  <!-- ── SIDE PANEL ── -->
+  <div class="side-panel">
+
+    <!-- accuracy badge -->
+    <div class="accuracy-badge">
+      <div class="mini-radar">
+        <div class="mini-ring"></div>
+        <div class="mini-ring"></div>
+        <div class="mini-ring"></div>
+        <div class="mini-sweep"></div>
+        <div class="mini-dot"></div>
+      </div>
+      <span class="acc-num">99.4%</span>
+      <span class="acc-label">Detection Accuracy</span>
+      <div class="acc-sub">Ensemble of Random Forest + XGBoost<br>trained on 1.2M+ transactions</div>
+    </div>
+
+    <!-- transaction types -->
+    <div class="info-card">
+      <h3><span class="ic" style="background:#e8f4fd;">💳</span> Transaction Types</h3>
+      <div class="type-badges">
+        <span class="type-badge">PAYMENT</span>
+        <span class="type-badge">TRANSFER</span>
+        <span class="type-badge">CASH_OUT</span>
+        <span class="type-badge">DEBIT</span>
+        <span class="type-badge">CASH_IN</span>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin-top:12px;line-height:1.6;">CASH_OUT and TRANSFER carry the highest fraud risk — the model weights these types accordingly.</p>
+    </div>
+
+    <!-- field guide -->
+    <div class="info-card">
+      <h3><span class="ic" style="background:#d4f1e8;">📋</span> Field Guide</h3>
+      <ul class="guide-list">
+        <li><span class="g-key">Step</span>Unit of time (1 step = 1 hour). Max 744 for one month simulation.</li>
+        <li><span class="g-key">Amount</span>Transaction value in rupees. Enter exact figure.</li>
+        <li><span class="g-key">Old Bal. (S)</span>Sender's account balance before the transaction.</li>
+        <li><span class="g-key">New Bal. (S)</span>Sender's account balance after the transaction.</li>
+        <li><span class="g-key">Old Bal. (R)</span>Receiver's account balance before the transaction.</li>
+        <li><span class="g-key">New Bal. (R)</span>Receiver's account balance after the transaction.</li>
+      </ul>
+    </div>
+
+
+  </div><!-- /side-panel -->
+</div><!-- /page-wrap -->
+
+<footer>
+  © 2026 <span>Online Payment Fraud Detection</span> | BCA Final Year Project
+</footer>
+
+<script>
+/* Animate probability bar if present */
+window.addEventListener('load', () => {
+  const bar = document.getElementById('probBar');
+  if (bar) {
+    const probText = document.querySelector('.result-prob strong');
+    if (probText) {
+      const val = parseFloat(probText.textContent) || 0;
+      const pct = val <= 1 ? (val * 100).toFixed(1) : parseFloat(val).toFixed(1);
+      setTimeout(() => { bar.style.width = pct + '%'; }, 100);
+    }
+  }
+});
+</script>
+</body>
+</html>

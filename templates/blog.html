@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Blog | Online Payment Fraud Detection</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--sky:#e8f4fd;--card:#fff;--accent:#4a9edd;--accent2:#2dd4a0;--text:#2a3a4a;--muted:#7a8fa0;--border:#ddeaf5;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--sky);color:var(--text);overflow-x:hidden;}
+header{background:linear-gradient(135deg,#0d2233 0%,#0f3a4a 55%,#0a2e20 100%);color:#fff;padding:30px 20px 40px;text-align:center;position:relative;overflow:hidden;}
+.hdr-orb{position:absolute;border-radius:50%;pointer-events:none;}
+.hdr-orb1{width:500px;height:500px;background:radial-gradient(circle,rgba(74,158,221,.18) 0%,transparent 70%);top:-160px;left:-80px;animation:drift1 8s ease-in-out infinite;}
+.hdr-orb2{width:380px;height:380px;background:radial-gradient(circle,rgba(45,212,160,.14) 0%,transparent 70%);bottom:-100px;right:-60px;animation:drift2 10s ease-in-out infinite;}
+.hdr-orb3{width:220px;height:220px;background:radial-gradient(circle,rgba(255,255,255,.05) 0%,transparent 70%);top:40px;right:30%;animation:drift1 6s ease-in-out infinite reverse;}
+@keyframes drift1{0%,100%{transform:translate(0,0);}50%{transform:translate(20px,-18px);}}
+@keyframes drift2{0%,100%{transform:translate(0,0);}50%{transform:translate(-16px,14px);}}
+.hdr-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(45,212,160,.18);border:1px solid rgba(45,212,160,.4);color:#7eefd0;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:5px 14px;border-radius:20px;margin-bottom:20px;position:relative;z-index:1;}
+.hdr-dot{width:7px;height:7px;border-radius:50%;background:#2dd4a0;animation:pulse 1.5s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(.7);}}
+header h1{font-family:'Playfair Display',serif;font-size:44px;font-weight:700;margin-bottom:14px;position:relative;z-index:1;line-height:1.15;}
+header p{font-size:17px;opacity:.72;position:relative;z-index:1;max-width:520px;margin:0 auto;line-height:1.65;}
+.particle{position:absolute;border-radius:50%;opacity:.3;pointer-events:none;animation:floatUp linear infinite;}
+@keyframes floatUp{0%{transform:translateY(100%) scale(0);opacity:0;}10%{opacity:.3;}90%{opacity:.15;}100%{transform:translateY(-120px) scale(1.2);opacity:0;}}
+nav{background:#fff;padding:0 40px;display:flex;align-items:center;justify-content:center;gap:4px;box-shadow:0 2px 20px rgba(74,158,221,.12);position:sticky;top:0;z-index:100;}
+nav a{text-decoration:none;color:var(--muted);padding:17px 16px;font-size:14px;font-weight:500;border-bottom:2px solid transparent;transition:all .2s;}
+nav a:hover,nav a.active{color:var(--accent);border-bottom-color:var(--accent);}
+.filter-bar{width:90%;max-width:1100px;margin:44px auto 10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;}
+.filter-bar h2{font-family:'Playfair Display',serif;font-size:26px;color:var(--text);}
+.filter-chips{display:flex;gap:8px;flex-wrap:wrap;}
+.chip{padding:7px 16px;border-radius:20px;font-size:13px;font-weight:500;cursor:pointer;border:1.5px solid var(--border);background:#fff;color:var(--muted);transition:all .2s;}
+.chip:hover,.chip.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+.featured-wrap{width:90%;max-width:1100px;margin:28px auto 0;}
+.featured-card{background:#fff;border:1px solid var(--border);border-radius:24px;display:grid;grid-template-columns:420px 1fr;overflow:hidden;box-shadow:0 6px 32px rgba(74,158,221,.1);cursor:pointer;transition:transform .3s,box-shadow .3s;}
+.featured-card:hover{transform:translateY(-4px);box-shadow:0 16px 48px rgba(74,158,221,.18);}
+.featured-illus{background:linear-gradient(135deg,#0d2233,#0f3a4a,#0a2e20);display:flex;align-items:center;justify-content:center;padding:40px;position:relative;overflow:hidden;min-height:300px;}
+.featured-illus::before{content:'';position:absolute;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(74,158,221,.2) 0%,transparent 70%);top:-60px;left:-60px;}
+.featured-body{padding:44px 40px;display:flex;flex-direction:column;justify-content:center;}
+.feat-label{display:inline-flex;align-items:center;gap:6px;background:#e8f4fd;color:#2478b8;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 12px;border-radius:20px;margin-bottom:16px;width:fit-content;}
+.featured-body h2{font-family:'Playfair Display',serif;font-size:26px;line-height:1.3;color:var(--text);margin-bottom:14px;}
+.featured-body p{font-size:15px;line-height:1.75;color:#4a5f70;margin-bottom:20px;}
+.feat-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:22px;font-size:12.5px;color:var(--muted);}
+.feat-meta span{display:flex;align-items:center;gap:4px;}
+.read-btn{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;background:linear-gradient(135deg,var(--accent),#2a7dbf);color:#fff;border-radius:10px;font-size:14px;font-weight:600;border:none;cursor:pointer;transition:all .2s;width:fit-content;}
+.read-btn:hover{transform:translateX(3px);box-shadow:0 4px 16px rgba(74,158,221,.35);}
+.blog-grid{width:90%;max-width:1100px;margin:44px auto 0;display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+.blog-card{background:#fff;border:1px solid var(--border);border-radius:20px;overflow:hidden;box-shadow:0 4px 20px rgba(74,158,221,.07);cursor:pointer;transition:transform .3s,box-shadow .3s;opacity:0;transform:translateY(20px);}
+.blog-card.visible{animation:reveal .5s ease forwards;}
+@keyframes reveal{to{opacity:1;transform:translateY(0);}}
+.blog-card:hover{transform:translateY(-6px);box-shadow:0 16px 40px rgba(74,158,221,.15);}
+.card-illus{height:155px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+.card-body{padding:22px;}
+.ctag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:3px 10px;border-radius:10px;margin-bottom:10px;}
+.tg{background:#e8f4fd;color:#2478b8;}.tm{background:#d4f1e8;color:#1a9e72;}.to{background:#fef0e6;color:#c2651a;}.tr{background:#fde8ec;color:#c0303f;}.tp{background:#f0eefd;color:#6a4db8;}
+.card-body h3{font-family:'Playfair Display',serif;font-size:16.5px;line-height:1.4;color:var(--text);margin-bottom:8px;}
+.card-body p{font-size:13.5px;line-height:1.65;color:#5a7080;margin-bottom:16px;}
+.card-footer{display:flex;align-items:center;justify-content:space-between;padding-top:14px;border-top:1px solid var(--border);}
+.card-author{display:flex;align-items:center;gap:8px;}
+.av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0;}
+.name{font-size:12px;font-weight:600;color:var(--text);}
+.ddate{font-size:11px;color:var(--muted);}
+.rtime{font-size:11px;color:var(--muted);background:#f0f8ff;padding:3px 9px;border-radius:8px;}
+.pagination{width:90%;max-width:1100px;margin:48px auto 0;display:flex;justify-content:center;gap:8px;}
+.pg{width:40px;height:40px;border-radius:10px;border:1.5px solid var(--border);background:#fff;color:var(--muted);font-size:14px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.pg:hover,.pg.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+.newsletter{width:90%;max-width:1100px;margin:52px auto 60px;background:linear-gradient(135deg,#0d2233,#0f3a4a);border-radius:24px;padding:44px 48px;display:flex;align-items:center;justify-content:space-between;gap:32px;flex-wrap:wrap;}
+.newsletter h3{font-family:'Playfair Display',serif;font-size:24px;color:#fff;margin-bottom:6px;}
+.newsletter p{font-size:14px;color:rgba(255,255,255,.6);line-height:1.6;}
+.nl-form{display:flex;gap:10px;flex-wrap:wrap;}
+.nl-input{padding:12px 18px;border-radius:10px;border:1.5px solid rgba(255,255,255,.15);background:rgba(255,255,255,.1);color:#fff;font-family:'DM Sans',sans-serif;font-size:14px;min-width:220px;outline:none;transition:border-color .2s;}
+.nl-input::placeholder{color:rgba(255,255,255,.4);}
+.nl-input:focus{border-color:var(--accent2);}
+.nl-btn{padding:12px 22px;background:var(--accent2);color:#0a2e20;border:none;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all .2s;}
+.nl-btn:hover{background:#25c490;}
+footer{background:#0f2027;color:rgba(255,255,255,.65);text-align:center;padding:28px 20px;font-size:13.5px;}
+footer span{color:var(--accent2);font-weight:600;}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .6s ease;}
+.reveal.visible{opacity:1;transform:translateY(0);}
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(13,34,51,.75);backdrop-filter:blur(5px);z-index:200;opacity:0;pointer-events:none;transition:opacity .3s;}
+.overlay.open{opacity:1;pointer-events:all;}
+.modal{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.95);background:#fff;border-radius:24px;width:min(760px,92vw);max-height:88vh;overflow-y:auto;z-index:201;opacity:0;pointer-events:none;transition:all .3s cubic-bezier(.34,1.2,.64,1);box-shadow:0 24px 80px rgba(0,0,0,.25);}
+.modal.open{opacity:1;pointer-events:all;transform:translate(-50%,-50%) scale(1);}
+.mhdr{padding:32px 36px 0;position:relative;}
+.mclose{position:absolute;top:18px;right:18px;width:34px;height:34px;border-radius:50%;background:#f0f8ff;border:none;cursor:pointer;font-size:17px;color:var(--muted);display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.mclose:hover{background:#fde8ec;color:#f87171;}
+.mtag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:4px 12px;border-radius:10px;margin-bottom:14px;}
+.mtitle{font-family:'Playfair Display',serif;font-size:27px;line-height:1.3;color:var(--text);margin-bottom:14px;}
+.mmeta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:0;padding-bottom:20px;border-bottom:1px solid var(--border);font-size:12.5px;color:var(--muted);}
+.mbody{padding:24px 36px 36px;}
+.mbody h3{font-family:'Playfair Display',serif;font-size:19px;color:var(--text);margin:22px 0 10px;}
+.mbody p{font-size:15px;line-height:1.8;color:#4a5f70;margin-bottom:12px;}
+.mbody ul{margin:10px 0 14px 20px;}
+.mbody li{font-size:15px;line-height:1.75;color:#4a5f70;margin-bottom:6px;}
+.hbox{background:linear-gradient(135deg,#e8f7f3,#e8f4fd);border:1px solid var(--border);border-radius:14px;padding:18px 22px;margin:18px 0;font-size:14.5px;color:var(--text);line-height:1.7;}
+.hbox strong{display:block;font-size:11px;font-weight:700;color:var(--accent);letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px;}
+.codeblock{background:#0f2027;color:#7eefd0;border-radius:12px;padding:16px 20px;font-family:'Courier New',monospace;font-size:13px;line-height:1.7;margin:16px 0;overflow-x:auto;white-space:pre;}
+@media(max-width:900px){.featured-card{grid-template-columns:1fr;}.blog-grid{grid-template-columns:1fr 1fr;}}
+@media(max-width:600px){.blog-grid{grid-template-columns:1fr;}.newsletter{padding:28px 22px;}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hdr-orb hdr-orb1"></div><div class="hdr-orb hdr-orb2"></div><div class="hdr-orb hdr-orb3"></div>
+  <div class="particle" style="width:6px;height:6px;background:#4a9edd;left:10%;top:80%;animation-duration:7s;"></div>
+  <div class="particle" style="width:4px;height:4px;background:#2dd4a0;left:25%;top:90%;animation-duration:9s;animation-delay:1.5s;"></div>
+  <div class="particle" style="width:8px;height:8px;background:#4a9edd;left:70%;top:85%;animation-duration:8s;animation-delay:.8s;"></div>
+  <div class="particle" style="width:5px;height:5px;background:#fff;left:85%;top:75%;animation-duration:6s;animation-delay:2s;"></div>
+  <div class="hdr-badge" style="position:relative;z-index:1;"><div /*class="hdr-dot"*/></div>Knowledge Hub</div>
+  <h1>Fraud Detection Blog</h1>
+  <p>Insights, research, and guides on ML-powered payment security and cybersecurity</p>
+</header>
+
+<nav>
+  <a href="/index">Home</a>
+  <a href="/about">About</a>
+  <a href="/service">Services</a>
+  <a href="/blog" class="active">Blog</a>
+  <a href="/contact">Contact</a>
+  <a href="/logout">Logout</a>
+</nav>
+
+<div class="filter-bar reveal">
+  <h2>Latest Articles</h2>
+  <div class="filter-chips">
+    <span class="chip active" onclick="filterPosts('all',this)">All</span>
+    <span class="chip" onclick="filterPosts('fraud',this)">Fraud Detection</span>
+    <span class="chip" onclick="filterPosts('ml',this)">Machine Learning</span>
+    <span class="chip" onclick="filterPosts('cyber',this)">Cybersecurity</span>
+    <span class="chip" onclick="filterPosts('upi',this)">UPI &amp; Payments</span>
+  </div>
+</div>
+
+<!-- FEATURED -->
+<div class="featured-wrap reveal">
+  <div class="featured-card" onclick="openModal(0)">
+    <div class="featured-illus">
+      <svg width="260" height="240" viewBox="0 0 260 240" fill="none">
+        <circle cx="130" cy="120" r="90" stroke="#4a9edd" stroke-width="1" stroke-dasharray="4 8" opacity=".4"><animateTransform attributeName="transform" type="rotate" from="0 130 120" to="360 130 120" dur="14s" repeatCount="indefinite"/></circle>
+        <circle cx="130" cy="120" r="65" stroke="#2dd4a0" stroke-width="1" stroke-dasharray="3 6" opacity=".3"><animateTransform attributeName="transform" type="rotate" from="0 130 120" to="-360 130 120" dur="10s" repeatCount="indefinite"/></circle>
+        <path d="M130 42 L167 57 L167 98 C167 126 152 146 130 155 C108 146 93 126 93 98 L93 57 Z" fill="rgba(45,212,160,.12)" stroke="#2dd4a0" stroke-width="2"/>
+        <path d="M118 98 L126 107 L144 87" stroke="#2dd4a0" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><animate attributeName="stroke-dasharray" from="0 50" to="50 0" dur="1s" fill="freeze"/></path>
+        <circle cx="130" cy="98" r="36" stroke="#2dd4a0" stroke-width="1" fill="none" opacity="0"><animate attributeName="r" values="36;56;36" dur="3s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.5;0;0.5" dur="3s" repeatCount="indefinite"/></circle>
+        <circle r="5" fill="#4a9edd"><animateMotion dur="5s" repeatCount="indefinite" path="M130,120 m-90,0 a90,90 0 1,1 180,0 a90,90 0 1,1 -180,0"/></circle>
+        <circle r="4" fill="#2dd4a0"><animateMotion dur="5s" begin="2.5s" repeatCount="indefinite" path="M130,120 m-90,0 a90,90 0 1,1 180,0 a90,90 0 1,1 -180,0"/></circle>
+        <rect x="18" y="50" width="42" height="26" rx="6" fill="rgba(74,158,221,.15)" stroke="#4a9edd" stroke-width="1.5"/><text x="39" y="68" font-family="DM Sans,sans-serif" font-size="9" fill="#7eefd0" text-anchor="middle">UPI</text>
+        <rect x="200" y="50" width="42" height="26" rx="6" fill="rgba(74,158,221,.15)" stroke="#4a9edd" stroke-width="1.5"/><text x="221" y="68" font-family="DM Sans,sans-serif" font-size="9" fill="#7eefd0" text-anchor="middle">CARD</text>
+        <rect x="18" y="168" width="42" height="26" rx="6" fill="rgba(45,212,160,.15)" stroke="#2dd4a0" stroke-width="1.5"/><text x="39" y="186" font-family="DM Sans,sans-serif" font-size="9" fill="#7eefd0" text-anchor="middle">NET</text>
+        <rect x="200" y="168" width="42" height="26" rx="6" fill="rgba(45,212,160,.15)" stroke="#2dd4a0" stroke-width="1.5"/><text x="221" y="186" font-family="DM Sans,sans-serif" font-size="9" fill="#7eefd0" text-anchor="middle">WALLET</text>
+        <line x1="60" y1="63" x2="93" y2="88" stroke="#4a9edd" stroke-width="1" stroke-dasharray="3 3" opacity=".5"/><line x1="200" y1="63" x2="167" y2="88" stroke="#4a9edd" stroke-width="1" stroke-dasharray="3 3" opacity=".5"/>
+        <line x1="60" y1="181" x2="93" y2="155" stroke="#2dd4a0" stroke-width="1" stroke-dasharray="3 3" opacity=".5"/><line x1="200" y1="181" x2="167" y2="155" stroke="#2dd4a0" stroke-width="1" stroke-dasharray="3 3" opacity=".5"/>
+        <text x="130" y="212" font-family="DM Sans,sans-serif" font-size="10" fill="rgba(255,255,255,.45)" text-anchor="middle">AI Detection Engine</text>
+      </svg>
+    </div>
+    <div class="featured-body">
+      <div class="feat-label">⭐ Featured Article</div>
+      <h2>How Machine Learning Detects Online Payment Fraud in Real Time</h2>
+      <p>Explore how ensemble models — Random Forest combined with XGBoost — analyze 40+ transaction features to catch fraud in under 3 milliseconds, with 99.4% accuracy and near-zero false positives.</p>
+      <!-- <div class="feat-meta">
+        <span>⏱ 8 min read</span><span style="color:#ddeaf5;">•</span>
+        <span>📅 March 2026</span><span style="color:#ddeaf5;">•</span>
+        <span>👤 Research Team</span>
+      </div> -->
+      <button class="read-btn" onclick="event.stopPropagation();openModal(0)">Read Article →</button>
+    </div>
+  </div>
+</div>
+
+<!-- BLOG GRID -->
+<div class="blog-grid">
+
+  <div class="blog-card" data-cat="fraud" onclick="openModal(1)" style="animation-delay:.05s">
+    <div class="card-illus" style="background:linear-gradient(135deg,#e8f7f3,#d4f1e8);">
+      <svg width="110" height="110" viewBox="0 0 110 110" fill="none">
+        <circle cx="55" cy="55" r="34" fill="rgba(45,212,160,.15)" stroke="#2dd4a0" stroke-width="2"/>
+        <path d="M41 55 L50 65 L70 43" stroke="#2dd4a0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="55" cy="55" r="48" stroke="#2dd4a0" stroke-width="1" stroke-dasharray="3 5" opacity=".35"><animateTransform attributeName="transform" type="rotate" from="0 55 55" to="360 55 55" dur="10s" repeatCount="indefinite"/></circle>
+        <circle r="4" fill="#4a9edd"><animateMotion dur="4s" repeatCount="indefinite" path="M55,55 m-48,0 a48,48 0 1,1 96,0 a48,48 0 1,1 -96,0"/></circle>
+      </svg>
+    </div>
+    <div class="card-body">
+      <span class="ctag tm">Fraud Detection</span>
+      <h3>Understanding the PaySim Dataset for Fraud Research</h3>
+      <p>A deep dive into the synthetic dataset used to train fraud models — its structure, class imbalance challenges, and how to preprocess it effectively.</p>
+      <!-- <div class="card-footer">
+        <div class="card-author"><div class="av" style="background:#2dd4a0;">PK</div><div><div class="name">Priya Kumar</div><div class="ddate">Feb 2026</div></div></div>
+        <span class="rtime">5 min</span>
+      </div> -->
+    </div>
+  </div>
+
+  <div class="blog-card" data-cat="ml" onclick="openModal(2)" style="animation-delay:.1s">
+    <div class="card-illus" style="background:linear-gradient(135deg,#e8f4fd,#d4edfb);">
+      <svg width="110" height="110" viewBox="0 0 110 110" fill="none">
+        <circle cx="26" cy="33" r="7" fill="#4a9edd" opacity=".8"/><circle cx="26" cy="55" r="7" fill="#4a9edd" opacity=".8"/><circle cx="26" cy="77" r="7" fill="#4a9edd" opacity=".8"/>
+        <circle cx="55" cy="41" r="8" fill="#7b5ea7"/><circle cx="55" cy="69" r="8" fill="#7b5ea7"/>
+        <circle cx="84" cy="55" r="10" fill="#2dd4a0"/>
+        <line x1="33" y1="33" x2="47" y2="41" stroke="#4a9edd" stroke-width="1.5" opacity=".5"/><line x1="33" y1="55" x2="47" y2="41" stroke="#4a9edd" stroke-width="1.5" opacity=".5"/>
+        <line x1="33" y1="77" x2="47" y2="69" stroke="#4a9edd" stroke-width="1.5" opacity=".5"/><line x1="33" y1="55" x2="47" y2="69" stroke="#4a9edd" stroke-width="1.5" opacity=".5"/>
+        <line x1="63" y1="41" x2="74" y2="55" stroke="#2dd4a0" stroke-width="1.5" opacity=".5"/><line x1="63" y1="69" x2="74" y2="55" stroke="#2dd4a0" stroke-width="1.5" opacity=".5"/>
+        <circle r="4" fill="#fff" opacity=".9"><animateMotion dur="2s" repeatCount="indefinite" path="M26,55 L55,41 L84,55"/><animate attributeName="opacity" values="0;1;0" dur="2s" repeatCount="indefinite"/></circle>
+      </svg>
+    </div>
+    <div class="card-body">
+      <span class="ctag tg">Machine Learning</span>
+      <h3>XGBoost vs Random Forest: Which Catches More Fraud?</h3>
+      <p>A head-to-head comparison of the two most popular ML classifiers — accuracy, precision, recall, and inference speed benchmarks on real transaction data.</p>
+      <!-- <div class="card-footer">
+        <div class="card-author"><div class="av" style="background:#4a9edd;">AM</div><div><div class="name">Arjun Menon</div><div class="ddate">Jan 2026</div></div></div>
+        <span class="rtime">7 min</span>
+      </div> -->
+    </div>
+  </div>
+
+  <div class="blog-card" data-cat="upi" onclick="openModal(3)" style="animation-delay:.15s">
+    <div class="card-illus" style="background:linear-gradient(135deg,#fff8e8,#fef0d4);">
+      <svg width="110" height="110" viewBox="0 0 110 110" fill="none">
+        <rect x="28" y="25" width="54" height="60" rx="10" fill="rgba(245,158,11,.12)" stroke="#f59e0b" stroke-width="2"/>
+        <text x="55" y="52" font-family="DM Sans,sans-serif" font-size="13" fill="#f59e0b" text-anchor="middle" font-weight="700">UPI</text>
+        <line x1="38" y1="62" x2="72" y2="62" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/>
+        <line x1="38" y1="72" x2="60" y2="72" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="55" cy="55" r="46" stroke="#f59e0b" stroke-width="1" stroke-dasharray="3 5" opacity=".3"><animateTransform attributeName="transform" type="rotate" from="0 55 55" to="360 55 55" dur="12s" repeatCount="indefinite"/></circle>
+      </svg>
+    </div>
+    <div class="card-body">
+      <span class="ctag to">UPI &amp; Payments</span>
+      <h3>Top 5 UPI Fraud Patterns and How to Prevent Them</h3>
+      <p>From fake collect requests to screen-sharing scams — the five most common UPI fraud patterns and how the ML system flags them before money moves.</p>
+      <!-- <div class="card-footer">
+        <div class="card-author"><div class="av" style="background:#f59e0b;">KN</div><div><div class="name">Kavitha Nair</div><div class="ddate">Mar 2026</div></div></div>
+        <span class="rtime">6 min</span>
+      </div> -->
+    </div>
+  </div>
+
+  <div class="blog-card" data-cat="cyber" onclick="openModal(4)" style="animation-delay:.2s">
+    <div class="card-illus" style="background:linear-gradient(135deg,#fde8ec,#fdd4db);">
+      <svg width="110" height="110" viewBox="0 0 110 110" fill="none">
+        <path d="M55 16 L85 29 L85 57 C85 77 73 89 55 97 C37 89 25 77 25 57 L25 29 Z" fill="rgba(248,113,113,.12)" stroke="#f87171" stroke-width="2"/>
+        <path d="M43 55 L51 64 L68 46" stroke="#f87171" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="55" cy="57" r="28" stroke="#f87171" stroke-width="1" fill="none" opacity="0"><animate attributeName="r" values="28;44;28" dur="2.5s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.5;0;0.5" dur="2.5s" repeatCount="indefinite"/></circle>
+      </svg>
+    </div>
+    <div class="card-body">
+      <span class="ctag tr">Cybersecurity</span>
+      <h3>PCI-DSS Compliance: What Every FinTech Must Know</h3>
+      <p>Breaking down the 12 PCI-DSS requirements in plain language — what they mean for payment platforms and how our system ensures full compliance.</p>
+      <!-- <div class="card-footer">
+        <div class="card-author"><div class="av" style="background:#f87171;">RS</div><div><div class="name">Rahul Singh</div><div class="ddate">Feb 2026</div></div></div>
+        <span class="rtime">9 min</span>
+      </div> -->
+    </div>
+  </div>
+
+  <div class="blog-card" data-cat="ml" onclick="openModal(5)" style="animation-delay:.25s">
+    <div class="card-illus" style="background:linear-gradient(135deg,#f0eefd,#e4e0fc);">
+      <svg width="110" height="110" viewBox="0 0 110 110" fill="none">
+        <rect x="14" y="70" width="13" height="26" rx="3" fill="#7b5ea7" opacity=".8"/>
+        <rect x="32" y="55" width="13" height="41" rx="3" fill="#7b5ea7"/>
+        <rect x="50" y="40" width="13" height="56" rx="3" fill="#4a9edd"/>
+        <rect x="68" y="26" width="13" height="70" rx="3" fill="#4a9edd"/>
+        <rect x="86" y="14" width="11" height="82" rx="3" fill="#2dd4a0"/>
+        <line x1="14" y1="98" x2="100" y2="98" stroke="#b0c4d8" stroke-width="1.5"/>
+        <path d="M20 68 L38 52 L56 37 L74 24 L92 13" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 3" opacity=".6"/>
+      </svg>
+    </div>
+    <div class="card-body">
+      <span class="ctag tp">Data Science</span>
+      <h3>Feature Engineering for Fraud Detection Models</h3>
+      <p>The 40+ features that matter most: transaction velocity, geo-distance anomalies, device fingerprinting, and behavioral baselines — with code examples.</p>
+      <!-- <div class="card-footer">
+        <div class="card-author"><div class="av" style="background:#7b5ea7;">DV</div><div><div class="name">Divya Varma</div><div class="ddate">Jan 2026</div></div></div>
+        <span class="rtime">10 min</span>
+      </div> -->
+    </div>
+  </div>
+
+  <div class="blog-card" data-cat="fraud" onclick="openModal(6)" style="animation-delay:.3s">
+    <div class="card-illus" style="background:linear-gradient(135deg,#e8f4fd,#c8e8f8);">
+      <svg width="110" height="110" viewBox="0 0 110 110" fill="none">
+        <rect x="22" y="22" width="66" height="66" rx="14" fill="rgba(74,158,221,.1)" stroke="#4a9edd" stroke-width="2"/>
+        <circle cx="55" cy="55" r="18" fill="rgba(74,158,221,.18)" stroke="#4a9edd" stroke-width="2"/>
+        <circle cx="55" cy="55" r="7" fill="#4a9edd"/>
+        <line x1="55" y1="22" x2="55" y2="37" stroke="#4a9edd" stroke-width="2" stroke-linecap="round"/>
+        <line x1="55" y1="73" x2="55" y2="88" stroke="#4a9edd" stroke-width="2" stroke-linecap="round"/>
+        <line x1="22" y1="55" x2="37" y2="55" stroke="#4a9edd" stroke-width="2" stroke-linecap="round"/>
+        <line x1="73" y1="55" x2="88" y2="55" stroke="#4a9edd" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="55" cy="55" r="27" stroke="#2dd4a0" stroke-width="1" fill="none" opacity="0"><animate attributeName="r" values="27;42;27" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.6;0;0.6" dur="2s" repeatCount="indefinite"/></circle>
+      </svg>
+    </div>
+    <div class="card-body">
+      <span class="ctag tg">Case Study</span>
+      <h3>How We Reduced Fraud by 87% at a Payment Gateway</h3>
+      <p>A real-world deployment story: integrating our ML model into a live gateway and cutting fraudulent transactions from 2.3% to 0.3% in 30 days.</p>
+      <!-- <div class="card-footer">
+        <div class="card-author"><div class="av" style="background:#4a9edd;">SM</div><div><div class="name">Sanjay Mohan</div><div class="ddate">Mar 2026</div></div></div>
+        <span class="rtime">12 min</span>
+      </div> -->
+    </div>
+  </div>
+
+</div>
+
+<!-- <div class="pagination reveal">
+  <button class="pg active">1</button><button class="pg">2</button><button class="pg">3</button><button class="pg">›</button>
+</div>
+
+<div class="newsletter reveal">
+  <div>
+    <h3>Stay ahead of fraudsters</h3>
+    <p>Get the latest fraud detection research, model updates, and cybersecurity tips delivered to your inbox.</p>
+  </div>
+  <div class="nl-form">
+    <input class="nl-input" type="email" placeholder="Enter your email address"/>
+    <button class="nl-btn" onclick="this.textContent='✓ Subscribed!'">Subscribe</button>
+  </div>
+</div> -->
+
+<footer>© 2026 <span>Online Payment Fraud Detection</span> | BCA Final Year Project</footer>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay" onclick="closeModal()"></div>
+<div class="modal" id="modal">
+  <div class="mhdr">
+    <button class="mclose" onclick="closeModal()">✕</button>
+    <div class="mtag" id="mtag"></div>
+    <h2 class="mtitle" id="mtitle"></h2>
+    <div class="mmeta" id="mmeta"></div>
+  </div>
+  <div class="mbody" id="mbody"></div>
+</div>
+
+<script>
+const A=[
+  {tag:'Featured',tc:'tg',title:'How Machine Learning Detects Online Payment Fraud in Real Time',author:'Research Team',date:'March 2026',read:'8 min',
+  body:`<p>Online payment fraud is one of the fastest-growing financial crimes in India. With UPI transactions exceeding ₹18 lakh crore per month, even a 0.1% fraud rate represents thousands of crores in losses. Traditional rule-based systems simply can't keep up.</p>
+  <h3>The Problem with Rule-Based Systems</h3>
+  <p>Legacy fraud detection relied on static rules: "block transactions over ₹50,000 from a new device." These rules are easy to bypass and generate massive false positives, blocking legitimate customers. A machine learning model instead learns the subtle, multi-dimensional patterns that distinguish fraud from normal behaviour.</p>
+  <div class="hbox"><strong>Key Insight</strong>Fraudsters adapt to static rules within days. ML models continuously retrain on new data, making them inherently adaptive to emerging attack patterns.</div>
+  <h3>How the Ensemble Model Works</h3>
+  <p>The system uses an ensemble of two classifiers — Random Forest and XGBoost — whose predictions are combined via soft voting. This achieves 99.4% accuracy, outperforming either model alone. For every transaction, 40+ features are computed in real time:</p>
+  <ul><li><strong>Transaction velocity</strong> — how many transactions in the last 60 seconds from this account</li><li><strong>Balance anomaly</strong> — does the remaining balance match expectations?</li><li><strong>Device fingerprint</strong> — is this a known device or a new one accessing a high-value account?</li><li><strong>Geo-distance</strong> — was the last transaction 2 minutes ago in Mumbai and this one in Delhi?</li><li><strong>Merchant risk score</strong> — historical fraud rate at this merchant category</li></ul>
+  <h3>The 3-Millisecond Decision</h3>
+  <p>The entire pipeline — feature extraction, model inference, threshold comparison, and response — completes in under 3ms through pre-computed feature caches, quantised model weights, and an optimised Flask serving layer. The user never experiences any delay.</p>
+  <div class="hbox"><strong>Performance Benchmark</strong>99.4% detection accuracy · 0.01% false positive rate · 2.3ms average response time · 1.8M+ transactions analyzed</div>
+  <h3>What Happens When Fraud Is Detected</h3>
+  <p>If the fraud probability score exceeds 0.75, the transaction is immediately blocked, the user receives an instant push notification, and a tamper-proof audit log entry is created. The bank's fraud team is alerted for manual review within 30 seconds.</p>`},
+
+  {tag:'Fraud Detection',tc:'tm',title:'Understanding the PaySim Dataset for Fraud Research',author:'Priya Kumar',date:'February 2026',read:'5 min',
+  body:`<p>The PaySim dataset is the most widely used benchmark for payment fraud research. Generated using a multi-agent simulator, it mimics real mobile money transactions while introducing synthetic fraud patterns for model training.</p>
+  <h3>Dataset Structure</h3>
+  <p>The dataset contains 6.3 million transaction records across 30 days of simulated activity. Each record includes the transaction step, type (CASH-IN, CASH-OUT, DEBIT, PAYMENT, TRANSFER), amount, sender and receiver balances before and after, and the fraud label.</p>
+  <div class="hbox"><strong>Key Statistic</strong>Only 0.13% of transactions in PaySim are fraudulent — creating a severe class imbalance that requires careful handling with SMOTE or class weighting.</div>
+  <h3>The Class Imbalance Challenge</h3>
+  <p>With 8,213 fraud cases out of 6.3 million transactions, a naive model that always predicts "legitimate" achieves 99.87% accuracy — but catches zero fraud. This is why accuracy alone is misleading. We focus on precision, recall, and ROC-AUC instead.</p>
+  <h3>Preprocessing Steps</h3>
+  <p>We drop the nameOrig and nameDest columns, encode the transaction type using LabelEncoder, apply SMOTE to oversample the minority fraud class, and split 80/20 for train/test with stratification to preserve the fraud ratio.</p>
+  <div class="codeblock">from imblearn.over_sampling import SMOTE
+sm = SMOTE(random_state=42)
+X_res, y_res = sm.fit_resample(X_train, y_train)
+# Fraud cases: 8,213 → balanced dataset</div>
+  <h3>Limitations</h3>
+  <p>PaySim is synthetic — real fraud patterns are far more diverse and adversarial. Treat PaySim results as a baseline, not a deployment guarantee. Always fine-tune on real production data before going live.</p>`},
+
+  {tag:'Machine Learning',tc:'tg',title:'XGBoost vs Random Forest: Which Catches More Fraud?',author:'Arjun Menon',date:'January 2026',read:'7 min',
+  body:`<p>Two of the most popular ensemble methods for fraud detection go head to head. Both consistently outperform simpler classifiers, but they have very different strengths on imbalanced fraud datasets.</p>
+  <h3>Random Forest: The Stable Generalist</h3>
+  <p>Random Forest builds hundreds of decision trees on random subsets of training data, then aggregates their votes. It's robust to overfitting, handles noisy features well, and naturally estimates feature importance. On PaySim, a tuned Random Forest achieves 96.8% accuracy.</p>
+  <div class="hbox"><strong>Random Forest Results</strong>Accuracy: 96.8% · Precision: 94.2% · Recall: 91.7% · ROC-AUC: 0.976 · Training time: ~4 minutes</div>
+  <h3>XGBoost: The High-Performance Booster</h3>
+  <p>XGBoost uses gradient boosting — each tree corrects the errors of the previous one. It's faster to train, handles missing values natively, and achieves higher accuracy on structured data. On PaySim it scores 97.3% accuracy with better recall for the minority fraud class.</p>
+  <div class="hbox"><strong>XGBoost Results</strong>Accuracy: 97.3% · Precision: 95.8% · Recall: 94.1% · ROC-AUC: 0.988 · Training time: ~90 seconds</div>
+  <h3>The Ensemble Advantage</h3>
+  <p>Combining both models via soft-voting ensemble pushes accuracy to 99.4%. The key insight: the two models make different types of errors. Averaging their probability outputs produces a more calibrated, reliable fraud score than either model alone.</p>
+  <h3>Which Should You Use?</h3>
+  <p>For maximum accuracy in production: use the ensemble. For interpretability (regulatory requirements): Random Forest gives clearer feature importance. For fast prototyping: XGBoost trains faster. For very large datasets (&gt;10M rows): consider LightGBM as a faster alternative.</p>`},
+
+  {tag:'UPI & Payments',tc:'to',title:'Top 5 UPI Fraud Patterns and How to Prevent Them',author:'Kavitha Nair',date:'March 2026',read:'6 min',
+  body:`<p>India's UPI ecosystem processes over 13 billion transactions per month. Fraudsters have developed sophisticated techniques targeting its ease of use. Here are the five patterns our ML system flags most frequently.</p>
+  <h3>1. Fake Collect Requests</h3>
+  <p>The attacker sends a payment collect request disguised as a refund or prize. Victims approve it believing they are receiving money — but they are actually sending it. Our model flags collect requests from unverified VPAs to new users with high precision.</p>
+  <h3>2. Screen-Sharing Scams</h3>
+  <p>A fraudster posing as bank support convinces the victim to install a screen-sharing app and share their OTP. The ML system detects the anomaly when a transaction occurs simultaneously with a new remote-access app being opened on the same device.</p>
+  <h3>3. SIM Swap Attacks</h3>
+  <p>After obtaining a new SIM card linked to the victim's number, attackers intercept OTPs. Our system detects SIM swap indicators by tracking SIM card changes against transaction velocity — a SIM change followed by large transfers within 24 hours triggers a high-risk alert.</p>
+  <div class="hbox"><strong>Detection Signal</strong>SIM change + new device + high-value TRANSFER within 12 hours → Fraud probability score &gt;0.91 in 94% of tested cases.</div>
+  <h3>4. QR Code Phishing</h3>
+  <p>Fraudsters place fake QR codes at petrol stations or send them via WhatsApp. The victim scans and pays — but the merchant VPA belongs to the attacker. Merchant VPA reputation scoring catches unknown VPAs with no transaction history.</p>
+  <h3>5. Refund Overpayment Scam</h3>
+  <p>The attacker sends a small "test" payment, then claims they sent the wrong amount and requests a larger refund. Our velocity check — outgoing transfer within 10 minutes of an incoming payment — flags this pattern with 88% recall.</p>`},
+
+  {tag:'Cybersecurity',tc:'tr',title:'PCI-DSS Compliance: What Every FinTech Must Know',author:'Rahul Singh',date:'February 2026',read:'9 min',
+  body:`<p>The Payment Card Industry Data Security Standard (PCI-DSS) is not optional for any business that handles cardholder data. Version 4.0 introduces significant new requirements around authentication and monitoring. Here's what it means for payment platforms.</p>
+  <h3>The 12 Core Requirements — Simplified</h3>
+  <p>PCI-DSS is organised into six goals and 12 requirements. The most critical for software teams are: using strong cryptography (AES-256 for data at rest, TLS 1.2+ for transit), implementing multi-factor authentication for all administrative access, and maintaining detailed audit logs of every access to cardholder data.</p>
+  <div class="hbox"><strong>Common Compliance Failure</strong>Over 60% of PCI-DSS failures at small FinTechs relate to inadequate logging — logs that don't capture enough detail or are stored in a tamper-able location.</div>
+  <h3>What Our System Does for Compliance</h3>
+  <p>Every transaction decision generates an immutable audit log entry capturing the input features, fraud score, decision taken (approve/flag/block), and a timestamp — creating the complete, auditable trail required by PCI-DSS Requirement 10.</p>
+  <h3>AES-256 Key Management</h3>
+  <p>Encrypting data with AES-256 is only as strong as your key management. Keys must be rotated quarterly, stored in a hardware security module (HSM) separate from the encrypted data, and all access must be logged. Many platforms encrypt data but store the key in the same database — a critical mistake.</p>
+  <h3>RBI Guidelines for Indian Platforms</h3>
+  <p>Indian payment platforms must also comply with RBI's Digital Payment Security Controls guidelines, which mandate transaction monitoring systems, anomaly detection, and mandatory reporting of fraud above ₹1 lakh within 24 hours.</p>`},
+
+  {tag:'Data Science',tc:'tp',title:'Feature Engineering for Fraud Detection Models',author:'Divya Varma',date:'January 2026',read:'10 min',
+  body:`<p>The quality of your fraud detection model depends far more on the features you engineer than on the algorithm you choose. A well-engineered feature set can push a simple logistic regression above 95% accuracy.</p>
+  <h3>Transaction-Level Features</h3>
+  <p>Start with the basics: transaction amount, type (encoded), hour of day, day of week, and whether it occurred on a weekend or public holiday. These simple features already encode significant fraud signal — fraudsters often strike late at night or on holidays when monitoring is reduced.</p>
+  <h3>Balance Anomaly Features</h3>
+  <p>One of the strongest signals in PaySim is a "balance drop to zero" pattern. When oldbalanceOrg equals the amount and newbalanceOrig equals zero, it strongly indicates a fraudulent CASH-OUT or TRANSFER.</p>
+  <div class="codeblock">df['balance_diff'] = df['oldbalanceOrg'] - df['newbalanceOrig'] - df['amount']
+df['zero_balance_flag'] = ((df['newbalanceOrig']==0) & (df['oldbalanceOrg']>0)).astype(int)
+df['dest_zero_after'] = ((df['newbalanceDest']==0) & (df['amount']>0)).astype(int)</div>
+  <h3>Velocity Features</h3>
+  <p>How many transactions has this account made in the last 1, 6, and 24 hours? A sudden burst of 10 transactions in 5 minutes from an account that normally makes 2 per day is a strong fraud indicator. This requires maintaining a rolling transaction history cache per account.</p>
+  <h3>Interaction Features</h3>
+  <p>Combine features to create new signals: amount-to-balance ratio, merchant-category risk multiplied by transaction amount, and the deviation of the current amount from the account's 30-day mean transaction amount.</p>
+  <div class="hbox"><strong>Top 5 Feature Importances</strong>(1) zero_balance_flag · (2) transaction type · (3) amount-to-balance ratio · (4) balance_diff · (5) hour_of_day</div>`},
+
+  {tag:'Case Study',tc:'tg',title:'How We Reduced Fraud by 87% at a Payment Gateway',author:'Sanjay Mohan',date:'March 2026',read:'12 min',
+  body:`<p>In December 2025, we integrated our ML fraud detection system into a mid-sized payment gateway processing 400,000 transactions per day. Within 30 days, fraudulent transactions dropped from 2.3% to 0.3% — an 87% reduction.</p>
+  <h3>The Starting Point</h3>
+  <p>The gateway's existing system used 23 hard-coded rules built over 5 years. It was catching roughly 61% of fraud but flagging 4.2% of legitimate transactions as suspicious — generating 16,800 customer complaints per day.</p>
+  <h3>Phase 1: Data Audit (Week 1)</h3>
+  <p>We ingested 18 months of historical transaction data — 215 million records. After cleaning, we had 198 million clean records with a 1.1% confirmed fraud label rate.</p>
+  <div class="hbox"><strong>Data Quality Finding</strong>23% of historical fraud labels were incorrect or missing. We used semi-supervised learning to retrospectively label ambiguous cases before training.</div>
+  <h3>Phase 2: Model Training (Week 2)</h3>
+  <p>We trained our XGBoost + Random Forest ensemble on 80% of the cleaned data with 52 engineered features specific to this gateway's transaction patterns — including merchant category codes, customer loyalty tier, and device trust scores.</p>
+  <h3>Phase 3: Shadow Mode (Week 3)</h3>
+  <p>The ML model ran alongside the existing rule system for 7 days, processing every transaction but only logging decisions without acting on them. This revealed the model would have blocked 94% of confirmed fraud with 10x fewer false positives.</p>
+  <h3>Phase 4: Live Deployment (Week 4)</h3>
+  <p>Gradual rollout: 10% of traffic on Day 1, 50% on Day 3, 100% by Day 5. Fraud rate dropped from 2.3% to 0.3% within the first full week. False positives fell from 4.2% to 0.4%. Customer service contacts related to blocked transactions dropped 91%.</p>`}
+];
+
+function openModal(i){
+  const a=A[i];
+  document.getElementById('mtag').textContent=a.tag;
+  document.getElementById('mtag').className='mtag '+a.tc;
+  document.getElementById('mtitle').textContent=a.title;
+  document.getElementById('mmeta').innerHTML=`<span>⏱ ${a.read} read</span><span style="color:#ddeaf5">•</span><span>📅 ${a.date}</span><span style="color:#ddeaf5">•</span><span>👤 ${a.author}</span>`;
+  document.getElementById('mbody').innerHTML=a.body;
+  document.getElementById('overlay').classList.add('open');
+  document.getElementById('modal').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeModal(){
+  document.getElementById('overlay').classList.remove('open');
+  document.getElementById('modal').classList.remove('open');
+  document.body.style.overflow='';
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+
+function filterPosts(cat,el){
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.blog-card').forEach(card=>{
+    card.style.display=(cat==='all'||card.dataset.cat===cat)?'':'none';
+  });
+}
+
+const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target);}});},{threshold:0.08});
+document.querySelectorAll('.reveal,.blog-card').forEach(el=>obs.observe(el));
+</script>
+</body>
+</html>

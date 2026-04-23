@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Contact — Online Payment Fraud Detection</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sky:#e8f4fd; --card:#fff; --accent:#4a9edd; --accent2:#2dd4a0;
+  --text:#2a3a4a; --muted:#7a8fa0; --border:#ddeaf5;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--sky);color:var(--text);overflow-x:hidden;}
+
+/* ── HEADER ── */
+header{
+  background:linear-gradient(135deg,#0d2233 0%,#0f3a4a 55%,#0a2e20 100%);
+  color:#fff;padding:30px 20px 40px;text-align:center;position:relative;overflow:hidden;
+}
+.hdr-orb{position:absolute;border-radius:50%;pointer-events:none;}
+.hdr-orb1{width:500px;height:500px;background:radial-gradient(circle,rgba(74,158,221,.18) 0%,transparent 70%);top:-160px;left:-80px;animation:drift1 8s ease-in-out infinite;}
+.hdr-orb2{width:380px;height:380px;background:radial-gradient(circle,rgba(45,212,160,.14) 0%,transparent 70%);bottom:-100px;right:-60px;animation:drift2 10s ease-in-out infinite;}
+.hdr-orb3{width:220px;height:220px;background:radial-gradient(circle,rgba(255,255,255,.05) 0%,transparent 70%);top:40px;right:30%;animation:drift1 6s ease-in-out infinite reverse;}
+@keyframes drift1{0%,100%{transform:translate(0,0);}50%{transform:translate(20px,-18px);}}
+@keyframes drift2{0%,100%{transform:translate(0,0);}50%{transform:translate(-16px,14px);}}
+.hdr-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(45,212,160,.18);border:1px solid rgba(45,212,160,.4);
+  color:#7eefd0;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  padding:5px 14px;border-radius:20px;margin-bottom:20px;position:relative;z-index:1;
+}
+.hdr-dot{width:7px;height:7px;border-radius:50%;background:#2dd4a0;animation:pulse 1.5s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(.7);}}
+header h1{font-family:'Playfair Display',serif;font-size:44px;font-weight:700;margin-bottom:14px;position:relative;z-index:1;line-height:1.15;}
+header p{font-size:17px;opacity:.72;position:relative;z-index:1;max-width:520px;margin:0 auto;line-height:1.65;}
+.particle{position:absolute;border-radius:50%;opacity:.3;pointer-events:none;animation:floatUp linear infinite;}
+@keyframes floatUp{0%{transform:translateY(100%) scale(0);opacity:0;}10%{opacity:.3;}90%{opacity:.15;}100%{transform:translateY(-120px) scale(1.2);opacity:0;}}
+
+/* ── NAV ── */
+nav{
+  background:#fff;padding:0 40px;display:flex;align-items:center;justify-content:center;gap:4px;
+  box-shadow:0 2px 20px rgba(74,158,221,.12);position:sticky;top:0;z-index:100;
+}
+nav a{text-decoration:none;color:var(--muted);padding:17px 16px;font-size:14px;font-weight:500;border-bottom:2px solid transparent;transition:all .2s;}
+nav a:hover,nav a.active{color:var(--accent);border-bottom-color:var(--accent);}
+
+/* ── PAGE WRAPPER ── */
+.page-wrap{width:88%;max-width:900px;margin:60px auto 80px;}
+
+/* ── INTRO ── */
+.intro-block{text-align:center;margin-bottom:50px;}
+.section-label{display:inline-block;background:linear-gradient(135deg,#e8f7f3,#d4f1e8);color:#1a9e72;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:4px 12px;border-radius:20px;margin-bottom:14px;border:1px solid rgba(45,212,160,.3);}
+.intro-block h2{font-family:'Playfair Display',serif;font-size:32px;color:var(--text);margin-bottom:12px;}
+.intro-block p{font-size:15.5px;color:#4a5f70;max-width:520px;margin:0 auto;line-height:1.75;}
+
+/* ── CONTACT CARDS ── */
+.contact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;margin-bottom:52px;}
+.contact-card{
+  background:#fff;border:1px solid var(--border);border-radius:22px;padding:32px 28px;
+  box-shadow:0 4px 24px rgba(74,158,221,.08);position:relative;overflow:hidden;
+  opacity:0;transform:translateY(20px);transition:transform .3s,box-shadow .3s;
+}
+.contact-card.visible{animation:revealCard .55s ease forwards;}
+@keyframes revealCard{to{opacity:1;transform:translateY(0);}}
+.contact-card:hover{transform:translateY(-6px);box-shadow:0 16px 40px rgba(74,158,221,.15);}
+.contact-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--accent2));}
+.card-icon-wrap{width:52px;height:52px;border-radius:15px;margin-bottom:16px;display:flex;align-items:center;justify-content:center;}
+.card-label{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;display:block;}
+.contact-card h3{font-size:17px;font-weight:600;color:var(--text);margin-bottom:16px;}
+.info-line{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);font-size:14.5px;color:#4a5f70;}
+.info-line:last-child{border-bottom:none;}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex-shrink:0;}
+.dot-green{background:var(--accent2);}
+.contact-card a{color:var(--accent);text-decoration:none;font-weight:500;}
+.contact-card a:hover{text-decoration:underline;}
+
+/* ── TEAM SECTION ── */
+.team-section{margin-bottom:52px;}
+.team-section > .sl-center{display:block;text-align:center;width:fit-content;margin:0 auto 12px;}
+.team-section h2{font-family:'Playfair Display',serif;font-size:28px;text-align:center;margin-bottom:6px;}
+.team-section .sub{text-align:center;color:var(--muted);font-size:14.5px;margin-bottom:32px;}
+.team-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;}
+
+.team-card{
+  background:#fff;border:1px solid var(--border);border-radius:22px;padding:34px 28px;
+  box-shadow:0 4px 20px rgba(74,158,221,.08);transition:transform .3s,box-shadow .3s;
+  opacity:0;transform:translateY(16px);position:relative;overflow:hidden;
+}
+.team-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--accent2));}
+.team-card.visible{animation:revealCard .55s ease forwards;}
+.team-card:hover{transform:translateY(-6px);box-shadow:0 16px 40px rgba(74,158,221,.14);}
+
+.avatar-wrap{display:flex;justify-content:center;margin-bottom:18px;}
+.avatar-inner{position:relative;display:inline-flex;}
+.avatar-ring{position:absolute;inset:-4px;border-radius:50%;z-index:0;}
+.avatar{
+  width:72px;height:72px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:28px;font-weight:700;color:#fff;position:relative;z-index:1;
+}
+.team-card h4{font-size:19px;font-weight:600;color:var(--text);margin-bottom:5px;text-align:center;}
+.reg-no{font-size:12.5px;color:var(--muted);text-align:center;margin-bottom:20px;letter-spacing:.04em;
+  background:var(--sky);display:inline-block;padding:3px 12px;border-radius:20px;border:1px solid var(--border);}
+.reg-wrap{text-align:center;margin-bottom:20px;}
+.team-divider{height:1px;background:var(--border);margin-bottom:18px;}
+.team-info-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);font-size:14px;color:#4a5f70;}
+.team-info-row:last-child{border-bottom:none;}
+.ti-icon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;}
+.team-info-row a{color:var(--accent);text-decoration:none;font-weight:500;}
+.team-info-row a:hover{text-decoration:underline;}
+
+/* ── SOCIAL ── */
+.social-block{
+  background:linear-gradient(135deg,#0d2233,#0f3a4a);
+  border-radius:22px;padding:38px 32px;text-align:center;
+  opacity:0;transform:translateY(20px);
+}
+.social-block.visible{animation:revealCard .55s ease forwards;}
+.social-block h3{font-family:'Playfair Display',serif;font-size:22px;color:#fff;margin-bottom:8px;}
+.social-block p{font-size:14px;color:rgba(255,255,255,.55);margin-bottom:28px;}
+.social-links{display:flex;justify-content:center;flex-wrap:wrap;gap:14px;}
+.social-btn{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);
+  color:rgba(255,255,255,.85);font-size:13.5px;font-weight:500;
+  padding:10px 22px;border-radius:30px;text-decoration:none;transition:all .25s;
+}
+.social-btn:hover{background:rgba(74,158,221,.25);border-color:rgba(74,158,221,.5);color:#fff;transform:translateY(-3px);}
+
+/* ── SCROLL REVEAL ── */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .6s ease;}
+.reveal.visible{opacity:1;transform:translateY(0);}
+
+footer{background:#0f2027;color:rgba(255,255,255,.65);text-align:center;padding:28px 20px;font-size:13.5px;}
+footer span{color:var(--accent2);font-weight:600;}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="hdr-orb hdr-orb1"></div>
+  <div class="hdr-orb hdr-orb2"></div>
+  <div class="hdr-orb hdr-orb3"></div>
+  <div class="particle" style="width:6px;height:6px;background:#4a9edd;left:10%;top:80%;animation-duration:7s;animation-delay:0s;"></div>
+  <div class="particle" style="width:4px;height:4px;background:#2dd4a0;left:25%;top:90%;animation-duration:9s;animation-delay:1.5s;"></div>
+  <div class="particle" style="width:8px;height:8px;background:#4a9edd;left:70%;top:85%;animation-duration:8s;animation-delay:.8s;"></div>
+  <div class="particle" style="width:5px;height:5px;background:#fff;left:85%;top:75%;animation-duration:6s;animation-delay:2s;"></div>
+  <div class="particle" style="width:4px;height:4px;background:#2dd4a0;left:50%;top:88%;animation-duration:10s;animation-delay:.3s;"></div>
+
+  <div class="hdr-badge" style="position:relative;z-index:1;">
+    <div /*class="hdr-dot"*/></div>
+    Get In Touch
+  </div>
+  <h1>Contact Us</h1>
+  <p>Reach out for support, queries, or collaboration — we respond promptly</p>
+</header>
+
+<!-- NAV -->
+<nav>
+  <a href="/index" >Home</a>
+  <a href="/about">About</a>
+  <a href="/service">Services</a>
+  <a href="/blog">Blog</a>
+  <a href="/contact" class="active">Contact</a>
+  <a href="/logout">Logout</a>
+</nav>
+
+<!-- PAGE CONTENT -->
+<div class="page-wrap">
+
+  <!-- INTRO -->
+  <div class="intro-block reveal">
+    <span class="section-label">Contact Information</span>
+    <h2>We're Here to Help</h2>
+    <p>Have questions about our fraud detection system? Reach us directly via email or phone.</p>
+  </div>
+
+  <!-- EMAIL & PHONE -->
+  <div class="contact-grid">
+
+    <div class="contact-card">
+      <div class="card-icon-wrap" style="background:#e8f4fd;">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <rect x="3" y="7" width="22" height="16" rx="3" fill="#4a9edd" opacity=".15" stroke="#4a9edd" stroke-width="1.5"/>
+          <path d="M3 10 L14 17 L25 10" stroke="#4a9edd" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="card-label">Email Support</span>
+      <h3>Write to Us</h3>
+      <div class="info-line"><span class="dot"></span><span>General: <a href="mailto:support@frauddetect.in">support@frauddetect.in</a></span></div>
+      <div class="info-line"><span class="dot"></span><span>Project: <a href="mailto:project@frauddetect.in">project@frauddetect.in</a></span></div>
+      <div class="info-line"><span class="dot dot-green"></span><span>Response within <strong>24 hours</strong></span></div>
+    </div>
+
+    <div class="contact-card">
+      <div class="card-icon-wrap" style="background:#d4f1e8;">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <path d="M6 5h5l2 5-2.5 1.5A12 12 0 0 0 16.5 17L18 14.5l5 2v5a2 2 0 0 1-2 2C9.16 23 5 13 5 7a2 2 0 0 1 1-2z" fill="#2dd4a0" opacity=".2" stroke="#2dd4a0" stroke-width="1.5" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <span class="card-label">Phone Support</span>
+      <h3>Call Us</h3>
+      <div class="info-line"><span class="dot dot-green"></span><span>Helpline: <strong>+91 80 4567 8900</strong></span></div>
+      <div class="info-line"><span class="dot dot-green"></span><span>WhatsApp: <strong>+91 98765 43210</strong></span></div>
+      <div class="info-line"><span class="dot"></span><span>Available <strong>Mon–Sat, 9am–6pm IST</strong></span></div>
+    </div>
+
+  </div>
+
+  <!-- TEAM -->
+  <div class="team-section reveal">
+    <span class="section-label sl-center">Project Team</span>
+    <h2>Meet the Team</h2>
+    <p class="sub">BCA Final Year Project — 2025–26</p>
+    <div class="team-grid">
+
+      <!-- Sindhu -->
+      <div class="team-card">
+        <div class="avatar-wrap">
+          <div class="avatar-inner">
+            <div class="avatar-ring" style="background:linear-gradient(135deg,#4a9edd,#2dd4a0);"></div>
+            <div class="avatar" style="background:linear-gradient(135deg,#4a9edd,#2475b0);">S</div>
+          </div>
+        </div>
+        <h4>Sindhu</h4>
+        <div class="reg-wrap"><span class="reg-no">U26Y23S0085</span></div>
+        <div class="team-divider"></div>
+        <div class="team-info-row">
+          <div class="ti-icon" style="background:#e8f4fd;">
+            <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><rect x="1" y="3" width="13" height="9" rx="2" stroke="#4a9edd" stroke-width="1.2"/><path d="M1 5.5L7.5 9.5L14 5.5" stroke="#4a9edd" stroke-width="1.2"/></svg>
+          </div>
+          <a href="mailto:sindhu@frauddetect.in">sindhu@frauddetect.in</a>
+        </div>
+        <div class="team-info-row">
+          <div class="ti-icon" style="background:#e8f4fd;">
+            <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M3 2h3l1 2.5L5.5 6A7 7 0 0 0 9 9.5L10.5 8l2.5 1v3a1 1 0 0 1-1 1C4.4 13 1 7.5 2 3a1 1 0 0 1 1-1z" stroke="#4a9edd" stroke-width="1.2"/></svg>
+          </div>
+          <span>+91 98400 85085</span>
+        </div>
+        <!-- <div class="team-info-row">
+          <div class="ti-icon" style="background:#d4f1e8;">
+             <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><rect x="2" y="2" width="11" height="11" rx="2" stroke="#2dd4a0" stroke-width="1.2"/><path d="M5 7.5h5M7.5 5v5" stroke="#2dd4a0" stroke-width="1.2" stroke-linecap="round"/></svg> -->
+          <!-- </div> -->
+          <!-- <span style="color:var(--muted);">ML Engineer &amp; Backend</span> -->
+        <!-- </div>  -->
+      </div>
+
+      <!-- Laxmi -->
+      <div class="team-card">
+        <div class="avatar-wrap">
+          <div class="avatar-inner">
+            <div class="avatar-ring" style="background:linear-gradient(135deg,#2dd4a0,#4a9edd);"></div>
+            <div class="avatar" style="background:linear-gradient(135deg,#2dd4a0,#1a9e72);">L</div>
+          </div>
+        </div>
+        <h4>Laxmi</h4>
+        <div class="reg-wrap"><span class="reg-no">U26YI23S0019</span></div>
+        <div class="team-divider"></div>
+        <div class="team-info-row">
+          <div class="ti-icon" style="background:#d4f1e8;">
+            <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><rect x="1" y="3" width="13" height="9" rx="2" stroke="#2dd4a0" stroke-width="1.2"/><path d="M1 5.5L7.5 9.5L14 5.5" stroke="#2dd4a0" stroke-width="1.2"/></svg>
+          </div>
+          <a href="mailto:laxmi@frauddetect.in" style="color:var(--accent2);">laxmi@frauddetect.in</a>
+        </div>
+        <div class="team-info-row">
+          <div class="ti-icon" style="background:#d4f1e8;">
+            <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M3 2h3l1 2.5L5.5 6A7 7 0 0 0 9 9.5L10.5 8l2.5 1v3a1 1 0 0 1-1 1C4.4 13 1 7.5 2 3a1 1 0 0 1 1-1z" stroke="#2dd4a0" stroke-width="1.2"/></svg>
+          </div>
+          <span>+91 98400 19019</span>
+        </div>
+        <!-- <div class="team-info-row">
+           <div class="ti-icon" style="background:#e8f4fd;"> -->
+            <!-- <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><rect x="2" y="2" width="11" height="11" rx="2" stroke="#4a9edd" stroke-width="1.2"/><path d="M5 7.5h5M7.5 5v5" stroke="#4a9edd" stroke-width="1.2" stroke-linecap="round"/></svg> -->
+          <!-- </div> -->
+          <!-- <span style="color:var(--muted);">Frontend &amp; UI/UX</span> -->
+        <!-- </div>  -->
+      </div>
+
+
+      
+    </div>
+  </div>
+
+  <!-- SOCIAL -->
+
+
+</div>
+
+<footer>
+  © 2026 <span>Online Payment Fraud Detection</span> | BCA Final Year Project
+</footer>
+
+<script>
+const allEls = document.querySelectorAll('.reveal, .contact-card, .team-card, .social-block');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), i * 100);
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.08 });
+allEls.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>

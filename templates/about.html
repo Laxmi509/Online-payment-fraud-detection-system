@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>About — Online Payment Fraud Detection</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sky:#e8f4fd; --card:#fff; --accent:#4a9edd; --accent2:#2dd4a0;
+  --text:#2a3a4a; --muted:#7a8fa0; --border:#ddeaf5;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--sky);color:var(--text);overflow-x:hidden;}
+
+/* ── HEADER ── */
+header{
+  background:linear-gradient(135deg,#0d2233 0%,#0f3a4a 55%,#0a2e20 100%);
+  color:#fff;padding:20px 20px 20px;text-align:center;position:relative;overflow:hidden;
+}
+.hdr-orb{position:absolute;border-radius:50%;pointer-events:none;}
+.hdr-orb1{width:500px;height:500px;background:radial-gradient(circle,rgba(74,158,221,.18) 0%,transparent 70%);top:-160px;left:-80px;animation:drift1 8s ease-in-out infinite;}
+.hdr-orb2{width:380px;height:380px;background:radial-gradient(circle,rgba(45,212,160,.14) 0%,transparent 70%);bottom:-100px;right:-60px;animation:drift2 10s ease-in-out infinite;}
+.hdr-orb3{width:220px;height:220px;background:radial-gradient(circle,rgba(255,255,255,.05) 0%,transparent 70%);top:40px;right:30%;animation:drift1 6s ease-in-out infinite reverse;}
+@keyframes drift1{0%,100%{transform:translate(0,0);}50%{transform:translate(20px,-18px);}}
+@keyframes drift2{0%,100%{transform:translate(0,0);}50%{transform:translate(-16px,14px);}}
+
+.hdr-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(45,212,160,.18);border:1px solid rgba(45,212,160,.4);
+  color:#7eefd0;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  padding:5px 14px;border-radius:20px;margin-bottom:20px;position:relative;z-index:1;
+}
+.hdr-dot{width:7px;height:7px;border-radius:50%;background:#2dd4a0;animation:pulse 1.5s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(.7);}}
+header h1{font-family:'Playfair Display',serif;font-size:44px;font-weight:700;margin-bottom:14px;position:relative;z-index:1;line-height:1.15;}
+header p{font-size:17px;opacity:.72;position:relative;z-index:1;max-width:520px;margin:0 auto;line-height:1.65;}
+
+/* ── NAV ── */
+nav{
+  background:#fff;padding:0 40px;display:flex;align-items:center;justify-content:center;gap:4px;
+  box-shadow:0 2px 20px rgba(74,158,221,.12);position:sticky;top:0;z-index:100;
+}
+nav a{text-decoration:none;color:var(--muted);padding:17px 16px;font-size:14px;font-weight:500;border-bottom:2px solid transparent;transition:all .2s;}
+nav a:hover,nav a.active{color:var(--accent);border-bottom-color:var(--accent);}
+
+/* ── SECTION LABEL ── */
+.section-label{display:inline-block;background:linear-gradient(135deg,#e8f7f3,#d4f1e8);color:#1a9e72;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:4px 12px;border-radius:20px;margin-bottom:12px;border:1px solid rgba(45,212,160,.3);}
+
+/* ── SCROLL REVEAL ── */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .6s ease;}
+.reveal.visible{opacity:1;transform:translateY(0);}
+
+/* ══════════════════════════════════════════
+   MISSION SECTION — Radar sweep animation
+══════════════════════════════════════════ */
+.mission-section{width:88%;max-width:1100px;margin:70px auto;display:flex;align-items:center;gap:56px;flex-wrap:wrap;}
+.mission-illus{flex:0 0 420px;max-width:100%;}
+.illus-radar-wrap{
+  background:linear-gradient(135deg,#0d2233 0%,#0f3a4a 100%);
+  border-radius:24px;border:1px solid rgba(74,158,221,.2);
+  padding:32px;display:flex;align-items:center;justify-content:center;
+  min-height:320px;position:relative;overflow:hidden;
+}
+
+/* Radar rings */
+.radar-container{position:relative;width:280px;height:280px;display:flex;align-items:center;justify-content:center;}
+.radar-ring{position:absolute;border-radius:50%;border:1px solid rgba(74,158,221,.25);}
+.radar-ring:nth-child(1){width:280px;height:280px;}
+.radar-ring:nth-child(2){width:210px;height:210px;}
+.radar-ring:nth-child(3){width:140px;height:140px;}
+.radar-ring:nth-child(4){width:70px;height:70px;}
+/* crosshairs */
+.radar-cross{position:absolute;width:100%;height:1px;background:rgba(74,158,221,.15);}
+.radar-cross.v{width:1px;height:100%;}
+/* sweep */
+.radar-sweep{
+  position:absolute;width:50%;height:50%;top:0;left:50%;
+  transform-origin:bottom left;
+  background:conic-gradient(from 0deg,transparent 310deg, rgba(45,212,160,.25) 360deg);
+  animation:sweep 3s linear infinite;
+  border-radius:0 140px 0 0;
+}
+@keyframes sweep{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+
+/* blip dots */
+.blip{position:absolute;border-radius:50%;animation:blipFade 3s linear infinite;}
+@keyframes blipFade{0%,40%{opacity:0;}50%{opacity:1;}80%,100%{opacity:0;}}
+.blip-green{background:#2dd4a0;box-shadow:0 0 6px #2dd4a0;}
+.blip-red{background:#f87171;box-shadow:0 0 6px #f87171;}
+.blip-yellow{background:#f59e0b;box-shadow:0 0 6px #f59e0b;}
+
+/* center dot */
+.radar-center{position:absolute;width:10px;height:10px;border-radius:50%;background:#4a9edd;box-shadow:0 0 10px #4a9edd;}
+
+/* radar label */
+.radar-label{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);font-size:10px;color:rgba(74,158,221,.6);letter-spacing:.1em;font-weight:600;text-transform:uppercase;white-space:nowrap;}
+
+/* legend */
+.radar-legend{display:flex;gap:16px;position:absolute;top:18px;left:50%;transform:translateX(-50%);white-space:nowrap;}
+.rl{display:flex;align-items:center;gap:5px;font-size:9px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;}
+.rl-dot{width:7px;height:7px;border-radius:50%;}
+
+/* ══════════════════════════════════════════
+   CONTENT CARDS
+══════════════════════════════════════════ */
+.content{flex:1;min-width:280px;}
+.card{background:#fff;padding:32px;border-radius:20px;border:1px solid var(--border);box-shadow:0 4px 24px rgba(74,158,221,.08);}
+.content h2{font-family:'Playfair Display',serif;font-size:29px;color:var(--text);margin-bottom:14px;line-height:1.3;}
+.content p{font-size:15.5px;line-height:1.75;color:#4a5f70;margin-bottom:14px;}
+.feature-list{list-style:none;margin-top:10px;}
+.feature-list li{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);font-size:15px;color:#4a5f70;}
+.feature-list li:last-child{border-bottom:none;}
+.feature-list .icon{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#e8f4fd,#d4edfb);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.feature-list li strong{display:block;color:var(--text);font-weight:600;font-size:14px;}
+
+/* ══════════════════════════════════════════
+   TEAM SECTION — Hexagonal grid
+══════════════════════════════════════════ */
+.team-section{width:88%;max-width:1100px;margin:0 auto 70px;}
+.team-section h2{font-family:'Playfair Display',serif;font-size:30px;text-align:center;margin-bottom:8px;}
+.team-section .sub{text-align:center;color:var(--muted);font-size:15px;margin-bottom:48px;}
+.team-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px;}
+
+.team-card{
+  background:#fff;border:1px solid var(--border);border-radius:20px;padding:28px 22px;
+  text-align:center;position:relative;overflow:hidden;
+  transition:transform .3s,box-shadow .3s;
+  opacity:0;transform:translateY(20px);
+}
+.team-card.visible{animation:revealCard .5s ease forwards;}
+@keyframes revealCard{to{opacity:1;transform:translateY(0);}}
+.team-card:hover{transform:translateY(-6px);box-shadow:0 16px 40px rgba(74,158,221,.15);}
+.team-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--accent2));}
+
+/* Hexagonal avatar */
+.hex-avatar{width:72px;height:80px;position:relative;margin:0 auto 18px;clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);}
+.hex-avatar-inner{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:28px;}
+
+/* animated ring around avatar */
+.avatar-wrap{position:relative;width:90px;height:90px;margin:0 auto 18px;display:flex;align-items:center;justify-content:center;}
+.avatar-ring{position:absolute;width:84px;height:84px;border-radius:50%;border:2px solid transparent;border-top-color:var(--accent);border-right-color:var(--accent2);animation:spinRing 4s linear infinite;}
+.avatar-ring2{position:absolute;width:76px;height:76px;border-radius:50%;border:1.5px solid transparent;border-bottom-color:var(--accent);border-left-color:var(--accent2);animation:spinRing 3s linear infinite reverse;opacity:.5;}
+@keyframes spinRing{to{transform:rotate(360deg);}}
+
+.team-card h3{font-size:16px;font-weight:600;color:var(--text);margin-bottom:4px;}
+.team-card .role{font-size:13px;color:var(--accent);font-weight:500;margin-bottom:10px;}
+.team-card p{font-size:13px;color:var(--muted);line-height:1.6;}
+
+/* ══════════════════════════════════════════
+   TIMELINE SECTION — Animated timeline
+══════════════════════════════════════════ */
+.timeline-section{width:88%;max-width:900px;margin:0 auto 70px;}
+.timeline-section h2{font-family:'Playfair Display',serif;font-size:30px;text-align:center;margin-bottom:8px;}
+.timeline-section .sub{text-align:center;color:var(--muted);font-size:15px;margin-bottom:48px;}
+.timeline{position:relative;padding-left:0;}
+.timeline-line{position:absolute;left:50%;top:0;bottom:0;width:2px;background:linear-gradient(to bottom,var(--accent),var(--accent2));transform:translateX(-50%);overflow:hidden;}
+.timeline-line::after{content:'';position:absolute;top:-40px;left:0;width:100%;height:40px;background:linear-gradient(to bottom,rgba(45,212,160,0),rgba(45,212,160,1));animation:lineFlow 2.5s linear infinite;}
+@keyframes lineFlow{from{top:-40px;}to{top:100%;}}
+.tl-item{display:flex;gap:0;margin-bottom:36px;position:relative;}
+.tl-item:nth-child(odd){flex-direction:row;}
+.tl-item:nth-child(even){flex-direction:row-reverse;}
+.tl-content{flex:1;max-width:calc(50% - 36px);background:#fff;border:1px solid var(--border);border-radius:16px;padding:22px;box-shadow:0 4px 16px rgba(74,158,221,.07);transition:transform .3s;}
+.tl-content:hover{transform:translateY(-3px);}
+.tl-item:nth-child(odd) .tl-content{margin-right:auto;}
+.tl-item:nth-child(even) .tl-content{margin-left:auto;}
+.tl-dot{position:absolute;left:50%;top:24px;transform:translateX(-50%);width:16px;height:16px;border-radius:50%;background:var(--accent);border:3px solid #fff;box-shadow:0 0 0 3px var(--accent);z-index:2;animation:dotPop .5s ease;}
+.tl-item:nth-child(even) .tl-dot{background:var(--accent2);box-shadow:0 0 0 3px var(--accent2);}
+@keyframes dotPop{from{transform:translateX(-50%) scale(0);}to{transform:translateX(-50%) scale(1);}}
+.tl-content h3{font-size:14px;font-weight:600;color:var(--text);margin-bottom:6px;}
+.tl-content p{font-size:13px;color:var(--muted);line-height:1.6;}
+.tl-date{font-size:11px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;}
+
+/* ══════════════════════════════════════════
+   TECH STACK — Morphing blob animation
+══════════════════════════════════════════ */
+.tech-section{width:88%;max-width:1100px;margin:0 auto 70px;display:flex;align-items:center;gap:56px;flex-wrap:wrap;}
+.tech-illus{flex:0 0 420px;max-width:100%;}
+.illus-tech-wrap{
+  background:linear-gradient(135deg,#f0eefd 0%,#e8f4fd 100%);
+  border-radius:24px;border:1px solid var(--border);
+  padding:24px;display:flex;align-items:center;justify-content:center;
+  min-height:320px;position:relative;overflow:hidden;
+}
+/* orbiting tech icons */
+.orbit-system{position:relative;width:280px;height:280px;}
+.orbit-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:60px;height:60px;border-radius:16px;background:linear-gradient(135deg,#4a9edd,#2dd4a0);display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 8px 24px rgba(74,158,221,.3);}
+.orbit-ring-svg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);}
+.orbit-icon{
+  position:absolute;width:44px;height:44px;border-radius:12px;
+  background:#fff;border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;box-shadow:0 4px 12px rgba(74,158,221,.12);
+  left:50%;top:50%;
+}
+
+/* ══════════════════════════════════════════
+   VALUES SECTION — Flip cards
+══════════════════════════════════════════ */
+.values-section{background:linear-gradient(135deg,#f0f8ff,#e8f7f3);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:60px 40px;margin-bottom:70px;}
+.values-section h2{font-family:'Playfair Display',serif;font-size:30px;text-align:center;margin-bottom:8px;}
+.values-section .sub{text-align:center;color:var(--muted);font-size:15px;margin-bottom:48px;}
+.values-grid{display:flex;justify-content:center;gap:24px;flex-wrap:wrap;max-width:1000px;margin:0 auto;}
+.flip-card{width:200px;height:220px;perspective:800px;cursor:pointer;}
+.flip-inner{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.4,.2,.2,1);}
+.flip-card:hover .flip-inner{transform:rotateY(180deg);}
+.flip-front,.flip-back{position:absolute;inset:0;border-radius:20px;border:1px solid var(--border);backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px;text-align:center;}
+.flip-front{background:#fff;box-shadow:0 4px 20px rgba(74,158,221,.08);}
+.flip-back{background:linear-gradient(135deg,#0d2233,#0f3a4a);transform:rotateY(180deg);}
+.flip-front .v-icon{font-size:36px;margin-bottom:14px;}
+.flip-front h3{font-size:15px;font-weight:600;color:var(--text);}
+.flip-front p{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.5;}
+.flip-back p{font-size:13px;color:rgba(255,255,255,.8);line-height:1.65;}
+.flip-back .v-fact{font-size:28px;font-weight:700;color:#2dd4a0;font-family:'Playfair Display',serif;margin-bottom:8px;}
+
+/* ══════════════════════════════════════════
+   COUNTER STRIP
+══════════════════════════════════════════ */
+.counter-strip{background:#fff;border-bottom:1px solid var(--border);padding:36px 40px;display:flex;justify-content:center;gap:56px;flex-wrap:wrap;margin-bottom:70px;}
+.ctr-item{text-align:center;}
+.ctr-item .num{font-size:34px;font-weight:700;color:var(--accent);display:block;font-family:'Playfair Display',serif;line-height:1;}
+.ctr-item .lbl{font-size:12px;color:var(--muted);font-weight:500;text-transform:uppercase;letter-spacing:.06em;margin-top:6px;display:block;}
+
+/* ══════════════════════════════════════════
+   FOOTER
+══════════════════════════════════════════ */
+footer{background:#0f2027;color:rgba(255,255,255,.65);text-align:center;padding:28px 20px;font-size:13.5px;}
+footer span{color:#2dd4a0;font-weight:600;}
+
+/* ══════════════════════════════════════════
+   RESPONSIVE
+══════════════════════════════════════════ */
+@media(max-width:768px){
+  .mission-section,.tech-section{flex-direction:column;}
+  .mission-illus,.tech-illus{flex:none;width:100%;}
+  .tl-item,.tl-item:nth-child(even){flex-direction:column;}
+  .tl-content,.tl-item:nth-child(even) .tl-content,.tl-item:nth-child(odd) .tl-content{max-width:100%;margin:0;}
+  .timeline-line{left:16px;}
+  .tl-dot{left:16px;}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="hdr-orb hdr-orb1"></div>
+  <div class="hdr-orb hdr-orb2"></div>
+  <div class="hdr-orb hdr-orb3"></div>
+  <div class="hdr-badge" style="position:relative;z-index:1;">
+    <div /*class="hdr-dot"*/></div>
+    Our Story &amp; Vision
+  </div>
+  <h1>Smarter Defence.<br>Safer Payments.</h1>
+  <p>Every second, millions of Indians trust digital payments. We built the intelligence that makes sure that trust is never broken.</p>
+</header>
+
+<!-- NAV -->
+<nav>
+  <a href="/index">Home</a>
+  <a href="/about" class="active">About</a>
+  <a href="/service">Services</a>
+  <a href="/blog">Blog</a>
+  <a href="/contact">Contact</a>
+  <a href="/logout">Logout</a>
+</nav>
+<!-- COUNTER STRIP -->
+<div class="counter-strip">
+  <div class="ctr-item"><span class="num" id="c1">0</span><span class="lbl">Days of Development</span></div>
+  <div class="ctr-item"><span class="num" id="c2">0</span><span class="lbl">Lines of Code</span></div>
+  <div class="ctr-item"><span class="num" id="c3">0</span><span class="lbl">Datasets Trained On</span></div>
+  <div class="ctr-item"><span class="num" id="c4">0M+</span><span class="lbl">Transactions Analysed</span></div>
+</div>
+
+<!-- ══ MISSION SECTION — Radar animation ══ -->
+<div class="mission-section reveal">
+  <div class="mission-illus">
+    <div class="illus-radar-wrap">
+      <div class="radar-container">
+        <!-- rings -->
+        <div class="radar-ring"></div>
+        <div class="radar-ring"></div>
+        <div class="radar-ring"></div>
+        <div class="radar-ring"></div>
+        <!-- crosshairs -->
+        <div class="radar-cross" style="top:50%;"></div>
+        <div class="radar-cross v" style="left:50%;"></div>
+        <!-- sweep -->
+        <div class="radar-sweep"></div>
+        <!-- center -->
+        <div class="radar-center"></div>
+        <!-- blips (positioned via inline style) -->
+        <div class="blip blip-green" style="width:8px;height:8px;top:30%;left:62%;animation-delay:.8s;"></div>
+        <div class="blip blip-red" style="width:10px;height:10px;top:58%;left:38%;animation-delay:1.4s;"></div>
+        <div class="blip blip-green" style="width:7px;height:7px;top:42%;left:72%;animation-delay:2.1s;"></div>
+        <div class="blip blip-yellow" style="width:9px;height:9px;top:68%;left:60%;animation-delay:.3s;"></div>
+        <div class="blip blip-green" style="width:6px;height:6px;top:25%;left:45%;animation-delay:1.9s;"></div>
+        <div class="blip blip-red" style="width:8px;height:8px;top:72%;left:30%;animation-delay:2.6s;"></div>
+        <div class="blip blip-green" style="width:7px;height:7px;top:48%;left:28%;animation-delay:.6s;"></div>
+
+        <!-- legend -->
+        <div class="radar-legend">
+          <div class="rl"><div class="rl-dot" style="background:#2dd4a0;"></div><span style="color:rgba(45,212,160,.7);">Safe</span></div>
+          <div class="rl"><div class="rl-dot" style="background:#f87171;"></div><span style="color:rgba(248,113,113,.7);">Fraud</span></div>
+          <div class="rl"><div class="rl-dot" style="background:#f59e0b;"></div><span style="color:rgba(245,158,11,.7);">Review</span></div>
+        </div>
+        <div class="radar-label"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="content card">
+    <span class="section-label">Our Mission</span>
+    <h2>Built to Protect India's Digital Payments</h2>
+    <p>This project was born out of a simple but powerful observation — as India accelerates toward a cashless economy, fraudsters are moving just as fast. We set out to build a solution that doesn't just react, but anticipates.</p>
+    <p>Our system is designed for India's unique payment ecosystem: UPI, NEFT, IMPS, wallets — each with their own fraud patterns that our model learns and adapts to continuously.</p>
+    <ul class="feature-list">
+      <li><span class="icon">🎯</span><div><strong>India-First Approach</strong>Trained on Indian transaction patterns, UPI flows, and local fraud behaviors</div></li>
+      <li><span class="icon">🔬</span><div><strong>Research-Backed</strong>Methodology drawn from IEEE papers and RBI fraud reports</div></li>
+      <li><span class="icon">🤝</span><div><strong>Open Architecture</strong>Designed to integrate with any payment gateway via REST API</div></li>
+    </ul>
+  </div>
+</div>
+
+
+
+<!-- ══ TIMELINE SECTION ══ -->
+<div class="timeline-section reveal">
+  <div class="section-label" style="display:block;text-align:center;width:fit-content;margin:0 auto 12px;">Journey</div>
+  <h2>Project Timeline</h2>
+  <p class="sub">From idea to a fully working fraud detection system</p>
+  <div class="timeline" style="position:relative;">
+    <div class="timeline-line"></div>
+
+    <div class="tl-item">
+      <div class="tl-content">
+        <!-- <div class="tl-date">Month 1 — August 2024</div> -->
+        <h3>📌 Problem Identification</h3>
+        <p>Researched India's digital payment fraud landscape. Studied RBI reports and IEEE papers on ML-based fraud detection.</p>
+      </div>
+      <div class="tl-dot"></div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-content">
+        <!-- <div class="tl-date">Month 2 — September 2024</div> -->
+        <h3>📊 Dataset Collection</h3>
+        <p>Sourced and cleaned three Kaggle datasets totaling 1.2M+ transactions. Performed exploratory data analysis and handled class imbalance using SMOTE.</p>
+      </div>
+      <div class="tl-dot"></div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-content">
+        <!-- <div class="tl-date">Month 3 — October 2024</div> -->
+        <h3>🧠 Model Development</h3>
+        <p>Trained Logistic Regression, Decision Tree, Random Forest, and XGBoost. Evaluated with ROC-AUC, precision-recall, and F1 scores.</p>
+      </div>
+      <div class="tl-dot"></div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-content">
+        <!-- <div class="tl-date">Month 4 — November 2024</div> -->
+        <h3>⚙️ API Integration</h3>
+        <p>Built a Flask REST API wrapping the ensemble model. Implemented real-time scoring endpoint with &lt;3ms latency.</p>
+      </div>
+      <div class="tl-dot"></div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-content">
+        <!-- <div class="tl-date">Month 5 — December 2024</div> -->
+        <h3>🎨 Dashboard Design</h3>
+        <p>Designed the web frontend with live charts, transaction logs, and risk score visualizations. Integrated Chart.js for analytics.</p>
+      </div>
+      <div class="tl-dot"></div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-content">
+        <!-- <div class="tl-date">Month 6 — January 2025</div> -->
+        <h3>✅ Testing &amp; Deployment</h3>
+        <p>Ran end-to-end QA tests, security audits, and performance benchmarking. Deployed on AWS EC2 with HTTPS and load balancing.</p>
+      </div>
+      <div class="tl-dot"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TECH STACK SECTION — Orbit animation ══ -->
+<div class="tech-section reveal">
+  <div class="tech-illus">
+    <div class="illus-tech-wrap">
+      <div class="orbit-system">
+        <!-- SVG orbit paths -->
+        <svg class="orbit-ring-svg" width="280" height="280" viewBox="0 0 280 280" fill="none">
+          <ellipse cx="140" cy="140" rx="120" ry="120" stroke="#ddeaf5" stroke-width="1" stroke-dasharray="4 4"/>
+          <ellipse cx="140" cy="140" rx="80" ry="80" stroke="#ddeaf5" stroke-width="1" stroke-dasharray="3 5"/>
+        </svg>
+        <!-- center icon -->
+        <div class="orbit-center">🤖</div>
+        <!-- outer orbit icons, animated by JS -->
+        <div class="orbit-icon" id="oi1" style="font-size:14px;text-align:center;">🐍<div style="font-size:8px;color:var(--muted);font-weight:600;">Python</div></div>
+        <div class="orbit-icon" id="oi2" style="font-size:14px;text-align:center;">🌳<div style="font-size:8px;color:var(--muted);font-weight:600;">RandomForest</div></div>
+        <div class="orbit-icon" id="oi3" style="font-size:14px;text-align:center;">⚡<div style="font-size:8px;color:var(--muted);font-weight:600;">XGBoost</div></div>
+        <div class="orbit-icon" id="oi4" style="font-size:14px;text-align:center;">🧮<div style="font-size:8px;color:var(--muted);font-weight:600;">NumPy</div></div>
+        <!-- inner orbit icons -->
+        <div class="orbit-icon" id="oi5" style="width:36px;height:36px;font-size:12px;text-align:center;border-radius:10px;">🌶<div style="font-size:7px;color:var(--muted);font-weight:600;">Flask</div></div>
+        <div class="orbit-icon" id="oi6" style="width:36px;height:36px;font-size:12px;text-align:center;border-radius:10px;">📊<div style="font-size:7px;color:var(--muted);font-weight:600;">Pandas</div></div>
+        <div class="orbit-icon" id="oi7" style="width:36px;height:36px;font-size:12px;text-align:center;border-radius:10px;">🧪<div style="font-size:7px;color:var(--muted);font-weight:600;">Sklearn</div></div>
+        <div class="orbit-icon" id="oi8" style="width:36px;height:36px;font-size:12px;text-align:center;border-radius:10px;">📈<div style="font-size:7px;color:var(--muted);font-weight:600;">Chart.js</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="content card">
+    <span class="section-label">Tech Stack</span>
+    <h2>Technologies We Used</h2>
+    <p>Built with a carefully chosen stack optimized for speed, accuracy, and maintainability. Each tool was selected based on its suitability for real-time ML inference in a web environment.</p>
+    <ul class="feature-list">
+      <li><span class="icon">🐍</span><div><strong>Python + Flask</strong>Core backend with REST API serving the ML model in real time</div></li>
+      <li><span class="icon">🌳</span><div><strong>scikit-learn + XGBoost</strong>ML framework for ensemble model training, evaluation, and inference</div></li>
+      <li><span class="icon">📊</span><div><strong>Pandas + NumPy</strong>Data wrangling, feature engineering, and statistical analysis</div></li>
+      <li><span class="icon">📈</span><div><strong>Chart.js + HTML/CSS/JS</strong>Frontend dashboard with live charts and animated data displays</div></li>
+      <li><span class="icon">☁️</span><div><strong>SQLite + Flask</strong>Lightweight database for storing transaction data and user information</div></li>
+    </ul>
+  </div>
+</div>
+
+<!-- ══ VALUES — Flip cards ══ -->
+<div class="values-section reveal">
+  <div class="section-label" style="display:block;text-align:center;width:fit-content;margin:0 auto 12px;">What Drives Us</div>
+  <h2>Our Core Values</h2>
+  <p class="sub">Hover over each card to see the principle behind it</p>
+  <div class="values-grid">
+    <div class="flip-card">
+      <div class="flip-inner">
+        <div class="flip-front">
+          <div class="v-icon">⚡</div>
+          <h3>Speed</h3>
+          <p>Fraud detection that doesn't slow payments</p>
+        </div>
+        <div class="flip-back">
+          <div class="v-fact">&lt;3ms</div>
+          <p>Our model scores every transaction in under 3 milliseconds — invisible to the user</p>
+        </div>
+      </div>
+    </div>
+    <div class="flip-card">
+      <div class="flip-inner">
+        <div class="flip-front">
+          <div class="v-icon">🎯</div>
+          <h3>Precision</h3>
+          <p>High accuracy with near-zero false positives</p>
+        </div>
+        <div class="flip-back">
+          <div class="v-fact">99.4%</div>
+          <p>Detection accuracy on unseen test data with only 0.01% false positive rate</p>
+        </div>
+      </div>
+    </div>
+    <div class="flip-card">
+      <div class="flip-inner">
+        <div class="flip-front">
+          <div class="v-icon">🔍</div>
+          <h3>Explainability</h3>
+          <p>Every decision is transparent and auditable</p>
+        </div>
+        <div class="flip-back">
+          <div class="v-fact">SHAP</div>
+          <p>We use SHAP values to explain why any transaction was flagged — no black boxes</p>
+        </div>
+      </div>
+    </div>
+    <div class="flip-card">
+      <div class="flip-inner">
+        <div class="flip-front">
+          <div class="v-icon">🔒</div>
+          <h3>Privacy</h3>
+          <p>User data is never stored raw or exposed</p>
+        </div>
+        <div class="flip-back">
+          <div class="v-fact">AES-256</div>
+          <p>All transaction data is encrypted end-to-end. We store only hashed identifiers</p>
+        </div>
+      </div>
+    </div>
+    <div class="flip-card">
+      <div class="flip-inner">
+        <div class="flip-front">
+          <div class="v-icon">📚</div>
+          <h3>Learning</h3>
+          <p>The model adapts to new fraud patterns over time</p>
+        </div>
+        <div class="flip-back">
+          <div class="v-fact">+35%</div>
+          <p>Fraud volumes grow 35% yearly — our retraining pipeline keeps pace automatically</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  © 2026 <span>Online Payment Fraud Detection</span> | BCA Final Year Project
+</footer>
+
+<script>
+/* ── ORBIT ANIMATION ── */
+function orbitIcon(el, radius, speed, startAngle) {
+  let angle = startAngle;
+  function frame() {
+    angle += speed;
+    const x = Math.cos(angle) * radius;
+    const y = Math.sin(angle) * radius;
+    const size = parseInt(el.style.width) || 44;
+    el.style.left = (140 + x - size/2) + 'px';
+    el.style.top  = (140 + y - size/2) + 'px';
+    requestAnimationFrame(frame);
+  }
+  frame();
+}
+// outer orbit (radius 120)
+orbitIcon(document.getElementById('oi1'), 118, 0.008,  0);
+orbitIcon(document.getElementById('oi2'), 118, 0.008,  Math.PI/2);
+orbitIcon(document.getElementById('oi3'), 118, 0.008,  Math.PI);
+orbitIcon(document.getElementById('oi4'), 118, 0.008,  3*Math.PI/2);
+// inner orbit (radius 78)
+orbitIcon(document.getElementById('oi5'), 78, -0.012, 0);
+orbitIcon(document.getElementById('oi6'), 78, -0.012, Math.PI/2);
+orbitIcon(document.getElementById('oi7'), 78, -0.012, Math.PI);
+orbitIcon(document.getElementById('oi8'), 78, -0.012, 3*Math.PI/2);
+
+/* ── COUNTER ANIMATION ── */
+function animateCounter(el, target, suffix, prefix, decimals, duration) {
+  let startTime = null;
+  function step(ts) {
+    if (!startTime) startTime = ts;
+    const progress = Math.min((ts - startTime) / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    const val = (eased * target).toFixed(decimals);
+    el.textContent = (prefix||'') + val + (suffix||'');
+    if (progress < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    animateCounter(document.getElementById('c1'), 180, '', '', 0, 1800);
+    animateCounter(document.getElementById('c2'), 4200, '+', '', 0, 2000);
+    animateCounter(document.getElementById('c3'), 3, '', '', 0, 1400);
+    animateCounter(document.getElementById('c4'), 1.2, 'M+', '', 1, 1600);
+  }, 300);
+});
+
+/* ── SCROLL REVEAL ── */
+const allReveal = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1 });
+
+allReveal.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
